@@ -49,17 +49,19 @@ export async function getStudySubjects(): Promise<StudySubject[]> {
 
   const supabase = await createClient();
 
-  const { data: subjects, error } = await supabase
-    .from("grade_subjects")
-    .select("id, slug, name");
-
-  if (error || !subjects) return [];
-
-  const [{ data: lessons }, { data: materials }, { data: questions }] = await Promise.all([
+  const [subjectsRes, lessonsRes, materialsRes, questionsRes] = await Promise.all([
+    supabase.from("grade_subjects").select("id, slug, name"),
     supabase.from("lessons").select("id, subject_id"),
     supabase.from("materials").select("subject_id"),
     supabase.from("quiz_questions").select("quiz_id, quizzes(subject_id)"),
   ]);
+
+  const { data: subjects, error } = subjectsRes;
+  if (error || !subjects) return [];
+
+  const lessons = lessonsRes.data;
+  const materials = materialsRes.data;
+  const questions = questionsRes.data;
 
   const lessonCount = new Map<string, number>();
   for (const lesson of lessons ?? []) {
@@ -107,24 +109,25 @@ export async function getLessons(subjectId: string): Promise<LessonWithStats[]> 
 
   const supabase = await createClient();
 
-  const { data: lessons, error } = await supabase
-    .from("lessons")
-    .select("*")
-    .eq("subject_id", subjectId)
-    .order("sort_order", { ascending: true })
-    .order("number", { ascending: true });
+  const [lessonsRes, materialsRes, quizzesRes] = await Promise.all([
+    supabase
+      .from("lessons")
+      .select("*")
+      .eq("subject_id", subjectId)
+      .order("sort_order", { ascending: true })
+      .order("number", { ascending: true }),
+    supabase.from("materials").select("lesson_id").eq("subject_id", subjectId),
+    supabase
+      .from("quizzes")
+      .select("lesson_id, covers_lessons, quiz_questions(count)")
+      .eq("subject_id", subjectId),
+  ]);
 
+  const { data: lessons, error } = lessonsRes;
   if (error || !lessons) return [];
 
-  const { data: materials } = await supabase
-    .from("materials")
-    .select("lesson_id")
-    .eq("subject_id", subjectId);
-
-  const { data: quizzes } = await supabase
-    .from("quizzes")
-    .select("lesson_id, covers_lessons, quiz_questions(count)")
-    .eq("subject_id", subjectId);
+  const materials = materialsRes.data;
+  const quizzes = quizzesRes.data;
 
   const filesByLesson = new Map<string, number>();
   for (const material of materials ?? []) {
@@ -150,6 +153,33 @@ export async function getLessons(subjectId: string): Promise<LessonWithStats[]> 
     file_count: filesByLesson.get(lesson.id) ?? 0,
     question_count: questionsByLesson.get(lesson.id) ?? 0,
   }));
+}
+
+/** Lesson + its subject in one round trip (lesson pages need both). */
+export async function getLessonWithSubject(
+  slug: string,
+  number: number
+): Promise<{ subject: { id: string; slug: string; name: string }; lesson: Lesson } | null> {
+  if (isDemoMode()) {
+    const subject = DEMO_SUBJECTS_BARE.find((item) => item.slug === slug);
+    if (!subject) return null;
+    const lesson = demoLesson(subject.id, number);
+    return lesson ? { subject, lesson } : null;
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("lessons")
+    .select("*, grade_subjects!inner(id, slug, name)")
+    .eq("grade_subjects.slug", slug)
+    .eq("number", number)
+    .maybeSingle();
+
+  if (!data) return null;
+  const { grade_subjects: subject, ...lesson } = data as Lesson & {
+    grade_subjects: { id: string; slug: string; name: string };
+  };
+  return { subject, lesson: lesson as Lesson };
 }
 
 export async function getLesson(subjectId: string, number: number): Promise<Lesson | null> {
@@ -378,29 +408,54 @@ export async function getQuizBank(quizId: string): Promise<LessonQuiz | null> {
 }
 
 /** Questions that belong to a lesson: its own quiz, plus quizzes that cover it. */
-export async function getLessonQuiz(lessonId: string, lessonNumber: number): Promise<LessonQuiz | null> {
+export async function getLessonQuiz(
+  subjectId: string,
+  lessonId: string,
+  lessonNumber: number
+): Promise<LessonQuiz | null> {
   if (isDemoMode()) return demoLessonQuiz(lessonNumber);
 
   const supabase = await createClient();
 
-  const { data: quizzes } = await supabase
+  const select =
+    "id, subject_id, lesson_id, covers_lessons, title, author, source_url, attribution, quiz_questions(id, quiz_id, kind, question, options, answer, explanation, difficulty, code_snippet, language, rubric, sort_order)";
+
+  // Scoped to the subject: every subject has its own lesson 1, 2, 3...,
+  // so an unscoped covers_lessons match would return another subject's quiz.
+  const { data: exact } = await supabase
     .from("quizzes")
-    .select("id, subject_id, lesson_id, covers_lessons, title, author, source_url, attribution")
-    .or(`lesson_id.eq.${lessonId},covers_lessons.cs.{${lessonNumber}}`)
+    .select(select)
+    .eq("subject_id", subjectId)
+    .eq("lesson_id", lessonId)
+    .order("sort_order", { referencedTable: "quiz_questions", ascending: true })
     .limit(1);
 
-  const quiz = quizzes?.[0];
-  if (!quiz) return null;
+  let quizzes = exact;
 
-  const { data: questions } = await supabase
-    .from("quiz_questions")
-    .select("id, quiz_id, kind, question, options, answer, explanation, difficulty, code_snippet, language, rubric, sort_order")
-    .eq("quiz_id", quiz.id)
-    .order("sort_order", { ascending: true });
+  if (!quizzes || quizzes.length === 0) {
+    const { data: byCover } = await supabase
+      .from("quizzes")
+      .select(select)
+      .eq("subject_id", subjectId)
+      .contains("covers_lessons", [lessonNumber])
+      .order("sort_order", { referencedTable: "quiz_questions", ascending: true })
+      .limit(1);
+    quizzes = byCover;
+  }
+
+  const row = quizzes?.[0] as
+    | (Omit<LessonQuiz, "questions" | "question_count"> & {
+        quiz_questions?: LessonQuiz["questions"];
+      })
+    | undefined;
+  if (!row) return null;
+
+  const { quiz_questions: embedded, ...quiz } = row;
+  const questions = embedded ?? [];
 
   return {
     ...(quiz as Omit<LessonQuiz, "questions" | "question_count">),
-    question_count: questions?.length ?? 0,
+    question_count: questions.length,
     questions: toQuestions(questions),
   };
 }

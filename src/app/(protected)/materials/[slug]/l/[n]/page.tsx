@@ -1,11 +1,10 @@
 import { notFound } from "next/navigation";
 import { requireAuthWithProfile } from "@/services/auth.service";
 import {
-  getLesson,
   getLessonMaterials,
   getLessonQuiz,
+  getLessonWithSubject,
   getLessons,
-  getSubjectBySlug,
 } from "@/services/material.service";
 import { LessonView } from "@/components/materials/lesson-view";
 
@@ -14,32 +13,25 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-const TABS = ["explain", "files", "video", "quiz"] as const;
-
 export default async function LessonPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ slug: string; n: string }>;
-  searchParams: Promise<{ tab?: string }>;
 }) {
   await requireAuthWithProfile();
 
   const { slug, n } = await params;
-  const { tab } = await searchParams;
-  const initialTab = TABS.find((item) => item === tab);
   const number = Number(n);
   if (!Number.isFinite(number)) notFound();
 
-  const subject = await getSubjectBySlug(slug);
-  if (!subject) notFound();
+  const found = await getLessonWithSubject(slug, number);
+  if (!found) notFound();
 
-  const lesson = await getLesson(subject.id, number);
-  if (!lesson) notFound();
+  const { subject, lesson } = found;
 
   const [materials, quiz, lessons] = await Promise.all([
     getLessonMaterials(lesson.id),
-    getLessonQuiz(lesson.id, lesson.number),
+    getLessonQuiz(subject.id, lesson.id, lesson.number),
     getLessons(subject.id),
   ]);
 
@@ -57,7 +49,6 @@ export default async function LessonPage({
         quiz={quiz}
         prevNumber={prevNumber}
         nextNumber={nextNumber}
-        initialTab={initialTab}
       />
     </div>
   );

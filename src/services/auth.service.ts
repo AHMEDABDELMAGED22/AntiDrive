@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DEMO_PROFILE, isDemoMode } from "@/lib/demo";
@@ -6,13 +7,13 @@ import type { Profile } from "@/lib/types";
 /**
  * Get the current authenticated user. Returns null if not logged in.
  */
-export async function getUser() {
+export const getUser = cache(async () => {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   return user;
-}
+});
 
 /**
  * Require authentication. Redirects to login if not authenticated.
@@ -28,7 +29,7 @@ export async function requireAuth() {
 /**
  * Get user profile from database
  */
-export async function getUserProfile(userId: string): Promise<Profile | null> {
+export const getUserProfile = cache(async (userId: string): Promise<Profile | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("profiles")
@@ -38,12 +39,12 @@ export async function getUserProfile(userId: string): Promise<Profile | null> {
 
   if (error || !data) return null;
   return data as Profile;
-}
+});
 
 /**
  * Require authentication and return profile
  */
-export async function requireAuthWithProfile() {
+export const requireAuthWithProfile = cache(async () => {
   if (isDemoMode()) {
     return {
       user: { id: DEMO_PROFILE.id, email: "demo@antidrive.local" } as unknown as Awaited<
@@ -59,7 +60,7 @@ export async function requireAuthWithProfile() {
     redirect("/login");
   }
   return { user, profile };
-}
+});
 
 /**
  * Require admin role. Redirects to dashboard if not admin.

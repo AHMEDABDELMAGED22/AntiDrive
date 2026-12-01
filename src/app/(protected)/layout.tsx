@@ -10,9 +10,9 @@ export default async function ProtectedLayout({ children }: { children: React.Re
   return (
     <div className="min-h-screen bg-zinc-950 flex">
       <Sidebar profile={profile} workspaceId={workspace?.id || ""} />
-      <div className="flex-1 flex flex-col min-h-screen lg:ml-64">
+      <div className="flex min-w-0 flex-1 flex-col min-h-screen lg:ml-64">
         <Topbar profile={profile} workspaceId={workspace?.id || ""} />
-        <main className="flex-1 overflow-y-auto bg-zinc-950 p-4 sm:p-6 pb-20">
+        <main className="min-w-0 flex-1 overflow-y-auto overflow-x-hidden bg-zinc-950 px-3.5 pt-4 pb-20 sm:p-6">
           {children}
         </main>
         <footer className="fixed bottom-0 right-0 left-0 sm:left-64 h-10 bg-zinc-950/80 backdrop-blur-md border-t border-zinc-900 flex items-center justify-center z-10">

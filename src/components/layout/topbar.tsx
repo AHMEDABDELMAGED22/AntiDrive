@@ -30,6 +30,10 @@ export function Topbar({ profile, workspaceId }: TopbarProps) {
     ? "Settings"
     : pathname.startsWith("/grades")
     ? "Your Grades"
+    : pathname.startsWith("/materials")
+    ? "Study"
+    : pathname.startsWith("/quiz/bank")
+    ? "Question Bank"
     : pathname.startsWith("/quiz")
     ? "AI Quiz"
     : pathname.startsWith("/workspace")
@@ -80,7 +84,7 @@ export function Topbar({ profile, workspaceId }: TopbarProps) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
+                      "flex items-center gap-3 px-3 py-3 rounded-lg text-[13px] font-medium transition-colors sm:text-sm",
                       isActive
                         ? "bg-violet-500/10 text-violet-400"
                         : "text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50"
