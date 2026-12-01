@@ -5,6 +5,11 @@ const publicRoutes = ["/login", "/signup", "/reset-password", "/auth/callback"];
 const authRoutes = ["/login", "/signup", "/reset-password"];
 
 export async function proxy(request: NextRequest) {
+  // Local preview mode renders sample content without a Supabase project.
+  if (process.env.NEXT_PUBLIC_DEMO_DATA === "1") {
+    return NextResponse.next({ request });
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(

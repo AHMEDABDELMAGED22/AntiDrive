@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { isDemoMode } from "@/lib/demo";
 import type { Folder, FileRecord, WorkspaceContents, BreadcrumbItem, Workspace } from "@/lib/types";
 import { ROUTES } from "@/lib/constants";
 
@@ -6,6 +7,8 @@ import { ROUTES } from "@/lib/constants";
  * Get the current user's workspace
  */
 export async function getUserWorkspace(userId: string): Promise<Workspace | null> {
+  if (isDemoMode()) return null;
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("workspaces")

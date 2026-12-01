@@ -177,3 +177,84 @@ export interface AnalyticsDashboardData {
   subjectStats: SubjectAnalytics[];
   gradeDistribution: GradeDistributionBucket[];
 }
+
+/* ---------- Study: lessons, materials, quiz bank ---------- */
+
+export type MaterialKind =
+  | "slides"
+  | "pdf"
+  | "section"
+  | "exam"
+  | "summary"
+  | "video"
+  | "note"
+  | "link";
+
+export interface Lesson {
+  id: string;
+  subject_id: string;
+  number: number;
+  code: string | null;
+  title: string;
+  summary_md: string | null;
+  video_url: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LessonWithStats extends Lesson {
+  file_count: number;
+  question_count: number;
+}
+
+export interface Material {
+  id: string;
+  subject_id: string;
+  lesson_id: string | null;
+  kind: MaterialKind;
+  title: string;
+  description: string | null;
+  storage_path: string | null;
+  external_url: string | null;
+  body_md: string | null;
+  mime_type: string | null;
+  size_bytes: number;
+  sort_order: number;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StudySubject extends GradeSubject {
+  lesson_count: number;
+  file_count: number;
+  question_count: number;
+}
+
+export interface QuizBankSummary {
+  id: string;
+  subject_id: string;
+  lesson_id: string | null;
+  covers_lessons: number[] | null;
+  title: string;
+  author: string | null;
+  source_url: string | null;
+  attribution: string | null;
+  question_count: number;
+}
+
+export interface QuizQuestionRecord {
+  id: string;
+  quiz_id: string;
+  kind: "mcq" | "essay";
+  question: string;
+  options: string[] | null;
+  answer: string | null;
+  explanation: string | null;
+  sort_order: number;
+}
+
+export interface LessonQuiz extends QuizBankSummary {
+  questions: QuizQuestionRecord[];
+}

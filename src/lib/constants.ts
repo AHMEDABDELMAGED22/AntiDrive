@@ -7,8 +7,26 @@ export const MAX_FILENAME_LENGTH = 255;
 /** Maximum folder name length */
 export const MAX_FOLDER_NAME_LENGTH = 100;
 
-/** Supabase Storage bucket name */
+/** Supabase Storage bucket name (private per-user files) */
 export const STORAGE_BUCKET = "files";
+
+/** Supabase Storage bucket for shared study materials (read by every signed-in user) */
+export const MATERIALS_BUCKET = "materials";
+
+/** Maximum size for a single study-material upload (50 MB) */
+export const MAX_MATERIAL_FILE_SIZE = 50 * 1024 * 1024;
+
+/** Study material kinds, in display order, with Arabic labels */
+export const MATERIAL_KINDS = [
+  { value: "slides", label: "سلايدات", icon: "Presentation" },
+  { value: "pdf", label: "PDF", icon: "FileText" },
+  { value: "section", label: "سكشن / لاب", icon: "Terminal" },
+  { value: "exam", label: "امتحانات", icon: "FileCheck" },
+  { value: "summary", label: "ملخصات", icon: "Notebook" },
+  { value: "video", label: "فيديوهات", icon: "PlayCircle" },
+  { value: "note", label: "ملاحظات", icon: "StickyNote" },
+  { value: "link", label: "لينكات", icon: "Link2" },
+] as const;
 
 /** Allowed file MIME types (empty = allow all) */
 export const ALLOWED_FILE_TYPES: string[] = [];
@@ -56,4 +74,10 @@ export const ROUTES = {
   ANALYTICS: "/admin/analytics",
   SETTINGS: "/settings",
   GRADES: "/grades",
+  MATERIALS: "/materials",
+  MATERIAL: (slug: string) => `/materials/${slug}`,
+  LESSON: (slug: string, n: number) => `/materials/${slug}/l/${n}`,
+  FULL_EXAM: (slug: string) => `/materials/${slug}/exam`,
+  ADMIN_MATERIALS: "/admin/materials",
+  QUIZ_BANK: "/quiz/bank",
 } as const;

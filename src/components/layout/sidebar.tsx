@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import type { Profile } from "@/lib/types";
-import { Shield, LayoutDashboard, FolderOpen, Settings, Users, ChevronLeft, ChevronRight, GraduationCap, BrainCircuit, BarChart3 } from "lucide-react";
+import { Shield, LayoutDashboard, FolderOpen, Settings, Users, ChevronLeft, ChevronRight, GraduationCap, BrainCircuit, BarChart3, BookOpen, Library } from "lucide-react";
 import { useState } from "react";
 
 interface SidebarProps {
@@ -17,7 +17,9 @@ const getNavItems = (workspaceId: string, isAdmin: boolean) => {
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: `/workspace/${workspaceId}`, label: "My Files", icon: FolderOpen },
     { href: "/grades", label: "Your Grades", icon: GraduationCap },
+    { href: "/materials", label: "Study", icon: BookOpen },
     { href: "/quiz", label: "AI Quiz", icon: BrainCircuit },
+    { href: "/quiz/bank", label: "Question Bank", icon: Library },
     { href: "/settings", label: "Settings", icon: Settings },
     { href: "/about-developer", label: "About Developer", icon: Users },
   ];

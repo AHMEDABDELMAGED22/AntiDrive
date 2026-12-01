@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { DEMO_PROFILE, isDemoMode } from "@/lib/demo";
 import type { Profile } from "@/lib/types";
 
 /**
@@ -43,6 +44,15 @@ export async function getUserProfile(userId: string): Promise<Profile | null> {
  * Require authentication and return profile
  */
 export async function requireAuthWithProfile() {
+  if (isDemoMode()) {
+    return {
+      user: { id: DEMO_PROFILE.id, email: "demo@antidrive.local" } as unknown as Awaited<
+        ReturnType<typeof requireAuth>
+      >,
+      profile: DEMO_PROFILE,
+    };
+  }
+
   const user = await requireAuth();
   const profile = await getUserProfile(user.id);
   if (!profile) {

@@ -8,7 +8,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "import:materials": "node --env-file=.env.local scripts/import-materials.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
