@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { LogOut, Settings, Menu, Shield, LayoutDashboard, FolderOpen, Users, GraduationCap, BrainCircuit, BarChart3 } from "lucide-react";
+import { LogOut, Settings, Menu, Shield, LayoutDashboard, FolderOpen, Users, GraduationCap, BrainCircuit, BarChart3, BookOpen, Library } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TopbarProps {
@@ -60,7 +60,9 @@ export function Topbar({ profile, workspaceId }: TopbarProps) {
                 { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
                 { href: `/workspace/${workspaceId}`, label: "My Files", icon: FolderOpen },
                 { href: "/grades", label: "Your Grades", icon: GraduationCap },
+                { href: "/materials", label: "Study", icon: BookOpen },
                 { href: "/quiz", label: "AI Quiz", icon: BrainCircuit },
+                { href: "/quiz/bank", label: "Question Bank", icon: Library },
                 ...(profile.role === "admin"
                   ? [
                       { href: "/admin", label: "Admin", icon: Users },
