@@ -309,9 +309,112 @@ export const DEMO_QUIZ_BANKS: QuizBankSummary[] = DEMO_LESSON_DEFS.map((def) => 
   question_count: DEMO_QUESTION_ROWS_ACTIVE.filter((row) => row.lesson === def.number).length,
 }));
 
+/** Demo bank for the web subject: shows every question type in local preview. */
+const DEMO_WEB_QUESTIONS: QuizQuestionRecord[] = [
+  {
+    id: "demo-web-q1",
+    quiz_id: "demo-quiz-web-4",
+    kind: "mcq",
+    question:
+      "لما تحوّل عنصر لـflex container بـ display: flex، إيه القيمة الافتراضية لـ flex-direction؟",
+    options: ["row", "column", "row-reverse", "column-reverse"],
+    answer: "row",
+    explanation: "الافتراضي إن العناصر بتترتب في صف واحد في اتجاه الكتابة، يعني row.",
+    difficulty: "easy",
+    sort_order: 1,
+  },
+  {
+    id: "demo-web-q2",
+    quiz_id: "demo-quiz-web-4",
+    kind: "true_false",
+    question: "القيمة الافتراضية لخاصية position في CSS هي relative.",
+    options: ["صح", "غلط"],
+    answer: "غلط",
+    explanation: "الافتراضي static؛ relative قيمة بتستخدمها لما تحب تحرّك العنصر بالنسبة لمكانه الأصلي.",
+    difficulty: "medium",
+    sort_order: 2,
+  },
+  {
+    id: "demo-web-q3",
+    quiz_id: "demo-quiz-web-4",
+    kind: "fix_code",
+    question:
+      "المينيو دي المفروض تطلع روابط في صف واحد بمسافات متساوية، بس هي طالعة كل رابط تحت التاني.\nصلّح الـCSS باستخدام Flexbox (من غير float).",
+    options: null,
+    answer: ".menu {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n}",
+    explanation: "display: flex بيخلي الأبناء المباشرين flex items في صف واحد، و gap بتظبط المسافة بينهم.",
+    difficulty: "medium",
+    code_snippet: ".menu {\n  display: block;\n}\n.menu a {\n  float: left;\n  margin-left: 8px;\n}",
+    language: "css",
+    rubric: [
+      { check: "display\\s*:\\s*flex", weight: 40, label: "الكونتينر بقى flex container" },
+      { check: "(gap\\s*:|justify-content\\s*:)", weight: 25, label: "في تحكم في المسافات بين العناصر" },
+      { check: "float\\s*:", weight: 25, negate: true, label: "مفيش float" },
+      { check: "align-items\\s*:", weight: 10, label: "محاذاة رأسية (اختياري)" },
+    ],
+    sort_order: 3,
+  },
+  {
+    id: "demo-web-q4",
+    quiz_id: "demo-quiz-web-4",
+    kind: "write_code",
+    question:
+      "اكتب CSS لصفحة 3 أعمدة باستخدام CSS Grid: عمود جنب بعرض 200px، والمحتوى الرئيسي ياخد باقي المساحة، وعمود إعلانات بعرض 200px، والمسافة بين الأعمدة 20px.",
+    options: null,
+    answer: ".layout {\n  display: grid;\n  grid-template-columns: 200px 1fr 200px;\n  gap: 20px;\n}",
+    explanation: "fr بتوزّع المساحة الفاضلة؛ 1fr في النص معناها المحتوى الرئيسي ياخد اللي فاضل.",
+    difficulty: "medium",
+    code_snippet: null,
+    language: "css",
+    rubric: [
+      { check: "display\\s*:\\s*grid", weight: 35, label: "استخدم Grid" },
+      { check: "grid-template-columns\\s*:[^;]*200px[^;]*1fr[^;]*200px", weight: 40, label: "الأعمدة 200px / 1fr / 200px" },
+      { check: "gap\\s*:\\s*20px|grid-gap\\s*:\\s*20px|column-gap\\s*:\\s*20px", weight: 25, label: "مسافة 20px بين الأعمدة" },
+    ],
+    sort_order: 4,
+  },
+  {
+    id: "demo-web-q5",
+    quiz_id: "demo-quiz-web-4",
+    kind: "essay",
+    question:
+      "اشرح الفرق بين addEventListener و onclick لما تربط حدث بزرار، وليه addEventListener أفضل لو عايز أكتر من handler على نفس الحدث.",
+    options: null,
+    answer:
+      "addEventListener(event, function) بيضيف مستمع من غير ما يلغي اللي قبله، فتقدر تضيف أكتر من دالة على نفس الحدث وتشيل واحدة بعدين بـ removeEventListener. أما onclick خاصية واحدة، وأي إسناد جديد بيلغي اللي قبله.",
+    explanation: "التصحيح بالكلمات المفتاحية؛ الإجابة اللي ما تجيبش النسبة تتحول لمراجعة يدوية.",
+    difficulty: "medium",
+    code_snippet: null,
+    language: null,
+    rubric: [
+      { check: "addEventListener\\s*\\(", weight: 30, label: "بيوضح شكل addEventListener" },
+      { check: "(أكتر من|اكتر من|متعدد|multiple)", weight: 30, label: "أكتر من handler على نفس الحدث" },
+      { check: "(بيلغي|يلغي|overwrit|replace)", weight: 25, label: "onclick بيلغي اللي قبله" },
+      { check: "(removeEventListener|فصل|separation)", weight: 15, label: "ميزة إضافية" },
+    ],
+    sort_order: 5,
+  },
+];
+
+export const DEMO_WEB_QUIZ: LessonQuiz = {
+  id: "demo-quiz-web-4",
+  subject_id: AWD_ID,
+  lesson_id: null,
+  covers_lessons: [4],
+  title: "Web — L4: CSS Layout with Flexbox",
+  author: "Prof. Moheb Ramzy Girgis",
+  source_url: null,
+  attribution: "الأسئلة من سلايدات د. محب رمزي جرجس — كلية العلوم، جامعة المنيا.",
+  question_count: DEMO_WEB_QUESTIONS.length,
+  questions: DEMO_WEB_QUESTIONS,
+};
+
+export const DEMO_ALL_QUIZ_BANKS: QuizBankSummary[] = [...DEMO_QUIZ_BANKS, DEMO_WEB_QUIZ];
+
 export function demoLessonQuiz(lessonNumber: number): LessonQuiz | null {
-  const summary = DEMO_QUIZ_BANKS.find((quiz) => quiz.covers_lessons?.includes(lessonNumber));
+  const summary = DEMO_ALL_QUIZ_BANKS.find((quiz) => quiz.covers_lessons?.includes(lessonNumber));
   if (!summary) return null;
+  if (summary.id === DEMO_WEB_QUIZ.id) return DEMO_WEB_QUIZ;
   return {
     ...summary,
     questions: DEMO_QUESTION_ROWS_ACTIVE.filter((row) => row.lesson === lessonNumber).map((row) => ({

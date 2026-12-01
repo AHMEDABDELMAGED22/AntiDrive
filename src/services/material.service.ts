@@ -7,7 +7,8 @@ import {
   DEMO_LESSONS,
   DEMO_MATERIALS,
   DEMO_QUESTIONS,
-  DEMO_QUIZ_BANKS,
+  DEMO_ALL_QUIZ_BANKS,
+  DEMO_WEB_QUIZ,
   DEMO_SUBJECTS,
   DEMO_SUBJECTS_BARE,
   demoLesson,
@@ -346,8 +347,9 @@ function toQuestions(rows: unknown): QuizQuestionRecord[] {
 /** One quiz with its questions, by id. */
 export async function getQuizBank(quizId: string): Promise<LessonQuiz | null> {
   if (isDemoMode()) {
-    const summary = DEMO_QUIZ_BANKS.find((quiz) => quiz.id === quizId);
+    const summary = DEMO_ALL_QUIZ_BANKS.find((quiz) => quiz.id === quizId);
     if (!summary) return null;
+    if (summary.id === DEMO_WEB_QUIZ.id) return DEMO_WEB_QUIZ;
     const lessonNumber = summary.covers_lessons?.[0];
     return lessonNumber ? demoLessonQuiz(lessonNumber) : { ...summary, questions: [] };
   }
@@ -364,7 +366,7 @@ export async function getQuizBank(quizId: string): Promise<LessonQuiz | null> {
 
   const { data: questions } = await supabase
     .from("quiz_questions")
-    .select("id, quiz_id, kind, question, options, answer, explanation, sort_order")
+    .select("id, quiz_id, kind, question, options, answer, explanation, difficulty, code_snippet, language, rubric, sort_order")
     .eq("quiz_id", quizId)
     .order("sort_order", { ascending: true });
 
@@ -392,7 +394,7 @@ export async function getLessonQuiz(lessonId: string, lessonNumber: number): Pro
 
   const { data: questions } = await supabase
     .from("quiz_questions")
-    .select("id, quiz_id, kind, question, options, answer, explanation, sort_order")
+    .select("id, quiz_id, kind, question, options, answer, explanation, difficulty, code_snippet, language, rubric, sort_order")
     .eq("quiz_id", quiz.id)
     .order("sort_order", { ascending: true });
 
@@ -404,27 +406,31 @@ export async function getLessonQuiz(lessonId: string, lessonNumber: number): Pro
 }
 
 /** Question totals for a subject's bank: all questions, split by kind. */
+function countByKind(rows: { kind: string }[]) {
+  const mcq = rows.filter((row) => row.kind === "mcq" || row.kind === "true_false").length;
+  const code = rows.filter((row) => row.kind === "fix_code" || row.kind === "write_code").length;
+  const essay = rows.filter((row) => row.kind === "essay").length;
+  return { total: rows.length, mcq, code, essay };
+}
+
 export async function getSubjectQuestionStats(
   subjectId: string
-): Promise<{ total: number; mcq: number; essay: number }> {
+): Promise<{ total: number; mcq: number; code: number; essay: number }> {
   if (isDemoMode()) {
-    const mcq = DEMO_QUESTIONS.filter((question) => question.kind === "mcq").length;
-    return { total: DEMO_QUESTIONS.length, mcq, essay: DEMO_QUESTIONS.length - mcq };
+    return countByKind(DEMO_QUESTIONS);
   }
 
   const supabase = await createClient();
   const { data: quizzes } = await supabase.from("quizzes").select("id").eq("subject_id", subjectId);
   const ids = (quizzes ?? []).map((quiz) => quiz.id);
-  if (ids.length === 0) return { total: 0, mcq: 0, essay: 0 };
+  if (ids.length === 0) return { total: 0, mcq: 0, code: 0, essay: 0 };
 
   const { data: questions } = await supabase
     .from("quiz_questions")
     .select("kind")
     .in("quiz_id", ids);
 
-  const rows = questions ?? [];
-  const mcq = rows.filter((question) => question.kind === "mcq").length;
-  return { total: rows.length, mcq, essay: rows.length - mcq };
+  return countByKind(questions ?? []);
 }
 
 /** Every question of a subject — used to build the full exam. */
@@ -439,7 +445,7 @@ export async function getSubjectQuestions(subjectId: string): Promise<QuizQuesti
 
   const { data: questions } = await supabase
     .from("quiz_questions")
-    .select("id, quiz_id, kind, question, options, answer, explanation, sort_order")
+    .select("id, quiz_id, kind, question, options, answer, explanation, difficulty, code_snippet, language, rubric, sort_order")
     .in("quiz_id", ids)
     .order("sort_order", { ascending: true });
 
@@ -447,7 +453,7 @@ export async function getSubjectQuestions(subjectId: string): Promise<QuizQuesti
 }
 
 export async function getQuizBanks(): Promise<QuizBankSummary[]> {
-  if (isDemoMode()) return DEMO_QUIZ_BANKS;
+  if (isDemoMode()) return DEMO_ALL_QUIZ_BANKS;
 
   const supabase = await createClient();
 

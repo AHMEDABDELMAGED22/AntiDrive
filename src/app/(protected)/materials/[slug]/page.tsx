@@ -46,7 +46,7 @@ export default async function SubjectMaterialsPage({
           {subject.name}
         </h1>
         <p className="text-zinc-400 text-sm mt-1">
-          {lessons.length} درس · {stats.total} سؤال في البنك ({stats.mcq} اختياري + {stats.essay} مقالي)
+          {lessons.length} درس · {stats.total} سؤال في البنك ({stats.mcq} اختياري وصح/غلط{stats.code ? ` + ${stats.code} كود` : ""}{stats.essay ? ` + ${stats.essay} علّل` : ""})
         </p>
       </div>
 
@@ -61,7 +61,7 @@ export default async function SubjectMaterialsPage({
           <div>
             <p className="text-sm font-semibold text-white">امتحان كامل</p>
             <p className="text-xs text-zinc-400 mt-0.5">
-              25 اختياري + 3 مقالي، عشوائي من كل الدروس، بتصحيح فوري ومؤقت 30 دقيقة.
+              20 اختياري وصح/غلط + سؤال كود + سؤالين علّل، عشوائي من كل الدروس، بتصحيح فوري ومؤقت 30 دقيقة.
             </p>
           </div>
         </div>

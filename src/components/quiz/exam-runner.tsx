@@ -1,16 +1,25 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Clock, RotateCcw, XCircle } from "lucide-react";
+import { CheckCircle2, Clock, Code2, RotateCcw, XCircle } from "lucide-react";
 import type { QuizQuestionRecord } from "@/lib/types";
+import {
+  KIND_LABEL,
+  gradeWithRubric,
+  isChoiceKind,
+  isCodeKind,
+  type RubricGrade,
+} from "@/lib/grading";
 
 interface Props {
   questions: QuizQuestionRecord[];
   subjectName: string;
 }
 
-const MCQ_COUNT = 25;
-const ESSAY_COUNT = 3;
+const CHOICE_COUNT = 20;
+const FIX_CODE_COUNT = 1;
+const WRITE_CODE_COUNT = 1;
+const ESSAY_COUNT = 2;
 const DURATION_SECONDS = 30 * 60;
 
 function pick<T>(items: T[], count: number): T[] {
@@ -23,21 +32,18 @@ function pick<T>(items: T[], count: number): T[] {
 }
 
 function buildExam(questions: QuizQuestionRecord[]) {
-  const mcq = pick(
-    questions.filter((question) => question.kind === "mcq"),
-    MCQ_COUNT
-  );
-  const essays = pick(
-    questions.filter((question) => question.kind === "essay"),
-    ESSAY_COUNT
-  );
-  return [...mcq, ...essays];
+  const choice = pick(questions.filter((question) => isChoiceKind(question.kind)), CHOICE_COUNT);
+  const fix = pick(questions.filter((question) => question.kind === "fix_code"), FIX_CODE_COUNT);
+  const write = pick(questions.filter((question) => question.kind === "write_code"), WRITE_CODE_COUNT);
+  const essays = pick(questions.filter((question) => question.kind === "essay"), ESSAY_COUNT);
+  return [...choice, ...fix, ...write, ...essays];
 }
 
 export function ExamRunner({ questions, subjectName }: Props) {
   const [round, setRound] = useState(0);
   const exam = useMemo(() => buildExam(questions), [questions, round]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [written, setWritten] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(DURATION_SECONDS);
 
@@ -56,11 +62,25 @@ export function ExamRunner({ questions, subjectName }: Props) {
     return () => clearInterval(timer);
   }, [submitted, round]);
 
-  const mcqQuestions = exam.filter((question) => question.kind === "mcq");
+  const choiceQuestions = exam.filter((question) => isChoiceKind(question.kind));
+  const codeQuestions = exam.filter((question) => isCodeKind(question.kind));
   const essayQuestions = exam.filter((question) => question.kind === "essay");
-  const correct = mcqQuestions.filter(
+
+  const correct = choiceQuestions.filter(
     (question) => question.options && question.options[answers[question.id]] === question.answer
   ).length;
+
+  const codeGrades = useMemo(() => {
+    const map: Record<string, RubricGrade | null> = {};
+    for (const question of codeQuestions) {
+      map[question.id] = gradeWithRubric(written[question.id], question.rubric);
+    }
+    return map;
+  }, [codeQuestions, written]);
+
+  const codePassed = codeQuestions.filter((question) => codeGrades[question.id]?.passed).length;
+  const autoTotal = choiceQuestions.length + codeQuestions.length;
+  const autoScore = correct + codePassed;
 
   const minutes = Math.floor(secondsLeft / 60);
   const seconds = secondsLeft % 60;
@@ -77,7 +97,9 @@ export function ExamRunner({ questions, subjectName }: Props) {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-3">
         <div className="text-xs text-zinc-400">
-          {subjectName} · {mcqQuestions.length} اختياري + {essayQuestions.length} مقالي
+          {subjectName} · {choiceQuestions.length} اختياري/صح-غلط
+          {codeQuestions.length > 0 && ` + ${codeQuestions.length} كود`}
+          {essayQuestions.length > 0 && ` + ${essayQuestions.length} علّل`}
         </div>
         <div className="flex items-center gap-3">
           <span
@@ -93,6 +115,7 @@ export function ExamRunner({ questions, subjectName }: Props) {
               type="button"
               onClick={() => {
                 setAnswers({});
+                setWritten({});
                 setSubmitted(false);
                 setSecondsLeft(DURATION_SECONDS);
                 setRound((value) => value + 1);
@@ -115,12 +138,14 @@ export function ExamRunner({ questions, subjectName }: Props) {
 
       {submitted && (
         <div className="rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 py-3 text-sm text-violet-200">
-          نتيجتك: {correct} من {mcqQuestions.length} صح. راجع الإجابات تحت.
+          نتيجتك: {autoScore} من {autoTotal} صح.
+          {essayQuestions.length > 0 &&
+            ` أسئلة علّل (${essayQuestions.length}) بتتراجع يدوي — شوف الإجابة النموذجية تحت.`}
         </div>
       )}
 
       <div className="space-y-3">
-        {mcqQuestions.map((question, index) => {
+        {choiceQuestions.map((question, index) => {
           const choice = answers[question.id];
           const isCorrect =
             question.options && choice !== undefined
@@ -129,14 +154,19 @@ export function ExamRunner({ questions, subjectName }: Props) {
 
           return (
             <article key={question.id} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-              <p className="text-sm text-zinc-100" dir="auto">
-                <span className="text-zinc-500 me-2">{index + 1}.</span>
-                {question.question}
-              </p>
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-sm text-zinc-100" dir="auto">
+                  <span className="text-zinc-500 me-2">{index + 1}.</span>
+                  {question.question}
+                </p>
+                <span className="shrink-0 rounded-full border border-zinc-800 px-2 py-0.5 text-[10px] text-zinc-500">
+                  {KIND_LABEL[question.kind]}
+                </span>
+              </div>
 
               <div className="mt-3 grid gap-2">
                 {(question.options ?? []).map((option, optionIndex) => {
-                  const selected = choice === optionIndex;
+                  const isSelected = choice === optionIndex;
                   const showCorrect = submitted && option === question.answer;
                   return (
                     <button
@@ -149,7 +179,7 @@ export function ExamRunner({ questions, subjectName }: Props) {
                       className={`text-start text-sm rounded-lg border px-3 py-2 transition-colors disabled:cursor-default ${
                         showCorrect
                           ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200"
-                          : selected
+                          : isSelected
                             ? "border-violet-500/50 bg-violet-500/10 text-violet-200"
                             : "border-zinc-800 text-zinc-300 hover:border-zinc-700"
                       }`}
@@ -183,15 +213,110 @@ export function ExamRunner({ questions, subjectName }: Props) {
         })}
       </div>
 
+      {codeQuestions.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+            <Code2 className="h-4 w-4 text-violet-400" /> كود
+          </h2>
+          {codeQuestions.map((question, index) => (
+            <article key={question.id} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <p className="text-sm text-zinc-100" dir="auto">
+                  <span className="text-zinc-500 me-2">{choiceQuestions.length + index + 1}.</span>
+                  {question.question}
+                </p>
+                <span className="shrink-0 rounded-full border border-zinc-800 px-2 py-0.5 text-[10px] text-zinc-500">
+                  {KIND_LABEL[question.kind]}
+                </span>
+              </div>
+
+              {question.code_snippet && (
+                <pre
+                  className="mt-3 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-[12px] leading-relaxed text-zinc-300"
+                  dir="ltr"
+                >
+                  <code>{question.code_snippet}</code>
+                </pre>
+              )}
+
+              <textarea
+                value={written[question.id] ?? ""}
+                onChange={(event) =>
+                  setWritten((prev) => ({ ...prev, [question.id]: event.target.value }))
+                }
+                disabled={submitted}
+                placeholder={question.kind === "fix_code" ? "اكتب الكود بعد التصحيح" : "اكتب الكود"}
+                dir="ltr"
+                rows={6}
+                spellCheck={false}
+                className="mt-3 w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-[12px] text-zinc-200 outline-none focus:border-violet-500/50 disabled:opacity-70"
+              />
+
+              {submitted && codeGrades[question.id] && (
+                <div className="mt-3 space-y-2 rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
+                  <p
+                    className={`flex items-center gap-2 text-xs ${
+                      codeGrades[question.id]!.passed ? "text-emerald-400" : "text-amber-400"
+                    }`}
+                  >
+                    {codeGrades[question.id]!.passed ? (
+                      <CheckCircle2 className="h-4 w-4" />
+                    ) : (
+                      <XCircle className="h-4 w-4" />
+                    )}
+                    {codeGrades[question.id]!.score}%
+                  </p>
+                  <ul className="space-y-1">
+                    {codeGrades[question.id]!.checks.map((check) => (
+                      <li key={check.label} className="flex items-center gap-2 text-xs text-zinc-400">
+                        {check.ok ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                        ) : (
+                          <XCircle className="h-3.5 w-3.5 text-zinc-600" />
+                        )}
+                        <span dir="auto">{check.label}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  {question.answer && (
+                    <pre
+                      className="overflow-x-auto rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[12px] leading-relaxed text-emerald-200"
+                      dir="ltr"
+                    >
+                      <code>{question.answer}</code>
+                    </pre>
+                  )}
+                </div>
+              )}
+            </article>
+          ))}
+        </section>
+      )}
+
       {essayQuestions.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-white">أسئلة مقالية</h2>
+          <h2 className="text-sm font-semibold text-white">أسئلة علّل</h2>
           {essayQuestions.map((question, index) => (
             <article key={question.id} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
               <p className="text-sm text-zinc-100" dir="auto">
-                <span className="text-zinc-500 me-2">{mcqQuestions.length + index + 1}.</span>
+                <span className="text-zinc-500 me-2">
+                  {choiceQuestions.length + codeQuestions.length + index + 1}.
+                </span>
                 {question.question}
               </p>
+
+              <textarea
+                value={written[question.id] ?? ""}
+                onChange={(event) =>
+                  setWritten((prev) => ({ ...prev, [question.id]: event.target.value }))
+                }
+                disabled={submitted}
+                placeholder="اكتب إجابتك"
+                dir="auto"
+                rows={4}
+                className="mt-3 w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm text-zinc-200 outline-none focus:border-violet-500/50 disabled:opacity-70"
+              />
+
               {submitted && question.answer && (
                 <p className="mt-3 text-xs text-zinc-300 whitespace-pre-wrap" dir="auto">
                   {question.answer}

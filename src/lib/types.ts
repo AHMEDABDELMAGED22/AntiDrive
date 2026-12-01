@@ -244,14 +244,29 @@ export interface QuizBankSummary {
   question_count: number;
 }
 
+export type QuizQuestionKind = "mcq" | "true_false" | "fix_code" | "write_code" | "essay";
+
+export type QuizDifficulty = "easy" | "medium" | "hard";
+
+export interface QuizRubricCheck {
+  check: string;
+  weight: number;
+  label: string;
+  negate?: boolean;
+}
+
 export interface QuizQuestionRecord {
   id: string;
   quiz_id: string;
-  kind: "mcq" | "essay";
+  kind: QuizQuestionKind;
   question: string;
   options: string[] | null;
   answer: string | null;
   explanation: string | null;
+  difficulty?: QuizDifficulty | null;
+  code_snippet?: string | null;
+  language?: string | null;
+  rubric?: QuizRubricCheck[] | null;
   sort_order: number;
 }
 
