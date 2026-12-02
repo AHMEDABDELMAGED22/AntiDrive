@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Terminal } from "lucide-react";
 import { requireAuthWithProfile } from "@/services/auth.service";
-import { CodeLab } from "@/components/labs/code-lab";
-import { KOTLIN_EXERCISES } from "@/lib/lab-exercises";
+import { KotlinLabTabs } from "@/components/labs/kotlin-lab-tabs";
 
 export const metadata = {
   title: "Kotlin lab | AntiDrive",
@@ -29,10 +28,7 @@ export default async function KotlinLabPage() {
         </p>
       </div>
 
-      <CodeLab
-        exercises={KOTLIN_EXERCISES}
-        note="التشيك هنا على شكل الحل (العناصر المطلوبة) مش تنفيذ فعلي للكود — التشغيل الفعلي محتاج كومبايلر Kotlin على السيرفر."
-      />
+      <KotlinLabTabs />
     </div>
   );
 }
