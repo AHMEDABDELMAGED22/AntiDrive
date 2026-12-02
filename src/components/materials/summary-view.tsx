@@ -13,6 +13,7 @@ type Block =
   | { type: "callout"; kind: CalloutKind; lines: string[] }
   | { type: "def"; lines: string[] }
   | { type: "example"; lines: string[] }
+  | { type: "answer"; lines: string[] }
   | { type: "table"; head: string[]; rows: string[][] };
 
 const BULLET = /^\s*[-*]\s+/;
@@ -22,6 +23,7 @@ const FENCE = /^\s*```/;
 const CALLOUT = /^\s*>\s*\[!(note|warn|tip|idea|problem|solution|exam)\]\s*/i;
 const DEF_OPEN = /^\s*::def\s*$/i;
 const EXAMPLE_OPEN = /^\s*::example\s*$/i;
+const ANSWER_OPEN = /^\s*::answer\s*$/i;
 const BLOCK_CLOSE = /^\s*::\s*$/;
 const TABLE_ROW = /^\s*\|(.+)\|\s*$/;
 
@@ -65,8 +67,9 @@ function parseSummary(markdown: string): Block[] {
       blocks.push({ type: "callout", kind, lines: body.filter((l) => l !== "") });
       continue;
     }
-    if (DEF_OPEN.test(line) || EXAMPLE_OPEN.test(line)) {
+    if (DEF_OPEN.test(line) || EXAMPLE_OPEN.test(line) || ANSWER_OPEN.test(line)) {
       const isDef = DEF_OPEN.test(line);
+      const isAnswer = ANSWER_OPEN.test(line);
       const body: string[] = [];
       i += 1;
       while (i < lines.length && !BLOCK_CLOSE.test(lines[i])) {
@@ -74,7 +77,9 @@ function parseSummary(markdown: string): Block[] {
         i += 1;
       }
       i += 1;
-      blocks.push(isDef ? { type: "def", lines: body } : { type: "example", lines: body });
+      blocks.push(
+        isAnswer ? { type: "answer", lines: body } : isDef ? { type: "def", lines: body } : { type: "example", lines: body },
+      );
       continue;
     }
     if (TABLE_ROW.test(line)) {
@@ -122,6 +127,7 @@ function parseSummary(markdown: string): Block[] {
       !CALLOUT.test(lines[i]) &&
       !DEF_OPEN.test(lines[i]) &&
       !EXAMPLE_OPEN.test(lines[i]) &&
+      !ANSWER_OPEN.test(lines[i]) &&
       !TABLE_ROW.test(lines[i])
     ) {
       paragraph.push(lines[i].trim());
@@ -217,7 +223,7 @@ function Prose({ lines, className = "" }: { lines: string[]; className?: string 
           <p
             key={index}
             dir={hasArabic(line) ? "rtl" : "ltr"}
-            className="text-[13px] leading-7 text-zinc-300 sm:text-sm"
+            className={`text-[13px] leading-7 text-zinc-300 sm:text-sm ${hasArabic(line) ? "text-right" : "text-left"}`}
           >
             <Inline text={line.trim()} />
           </p>
@@ -267,6 +273,19 @@ export function SummaryView({ markdown }: { markdown: string }) {
                 <Puzzle className="h-3.5 w-3.5" /> مثال محلول
               </div>
               <Prose lines={block.lines} />
+            </div>
+          );
+        }
+        if (block.type === "answer") {
+          return (
+            <div
+              key={index}
+              className="rounded-2xl border-2 border-amber-400/40 bg-amber-400/[0.07] p-4 shadow-[0_0_0_1px_rgba(251,191,36,0.08)]"
+            >
+              <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold text-amber-300">
+                <PenLine className="h-3.5 w-3.5" /> الجملة اللي تكتبها في الامتحان
+              </div>
+              <Prose lines={block.lines} className="[&_p]:text-[13.5px] [&_p]:font-medium [&_p]:text-amber-50" />
             </div>
           );
         }
@@ -389,7 +408,7 @@ export function SummaryView({ markdown }: { markdown: string }) {
           <p
             key={index}
             dir={hasArabic(block.text) ? "rtl" : "ltr"}
-            className="text-[13px] leading-7 text-zinc-300 sm:text-sm"
+            className={`text-[13px] leading-7 text-zinc-300 sm:text-sm ${hasArabic(block.text) ? "text-right" : "text-left"}`}
           >
             <Inline text={block.text} />
           </p>
