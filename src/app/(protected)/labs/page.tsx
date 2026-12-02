@@ -4,39 +4,39 @@ import { requireAuthWithProfile } from "@/services/auth.service";
 
 export const metadata = {
   title: "Labs | AntiDrive",
-  description: "تدريبات لابات تفاعلية: OS ثم Web ثم Kotlin ثم DB.",
+  description: "Interactive lab practice: OS, Web, Kotlin and DB.",
   robots: { index: false, follow: false },
 };
 
 const LABS = [
   {
     href: "/labs/os",
-    title: "OS — محاكاة الجدولة",
-    body: "FCFS و SJF و Round Robin على نفس العمليات، مع Gantt ومتوسطات الانتظار.",
+    title: "OS — scheduling lab",
+    body: "FCFS, SJF and Round Robin on the same processes, with a Gantt chart and waiting-time averages.",
     icon: Cpu,
     ready: true,
     tag: "IT303",
   },
   {
     href: "/labs/web",
-    title: "Web — محرر HTML/CSS/JS",
-    body: "اكتب الصفحة وشوف النتيجة فورًا في معاينة، تمارين على نفس شكل اللاب.",
+    title: "Web — HTML/CSS/JS editor",
+    body: "Write the page and see the result in a live preview, with exercises shaped like the lab sheet.",
     icon: Code2,
     ready: true,
     tag: "IT351",
   },
   {
     href: "/labs/kotlin",
-    title: "Kotlin — تمارين كود",
-    body: "تمارين كلاس ودوال، بتتنفذ فعليًا وتتشيك على المخرجات.",
+    title: "Kotlin — code exercises",
+    body: "Class and function exercises that really run and are checked against their expected output.",
     icon: Terminal,
     ready: true,
     tag: "IT301",
   },
   {
     href: "/labs/db",
-    title: "DB — استعلامات SQL",
-    body: "استعلامات على قاعدة تجريبية بنفس جداول المحاضرة.",
+    title: "DB — SQL queries",
+    body: "Queries against a sample database with the same tables as the lecture.",
     icon: Database,
     ready: true,
     tag: "IT304",
@@ -53,10 +53,10 @@ export default async function LabsPage() {
           <span className="h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
             <FlaskConical className="h-5 w-5 text-emerald-400" />
           </span>
-          اللابات
+          Labs
         </h1>
         <p className="text-zinc-400 text-sm mt-2 ml-[52px]">
-          تدريب تفاعلي على نفس ترتيب اللابات: OS ثم Web ثم Kotlin ثم DB.
+          Interactive practice in lab order: OS, Web, Kotlin and DB.
         </p>
       </div>
 
@@ -76,7 +76,7 @@ export default async function LabsPage() {
                       : "rounded-full border border-zinc-700 bg-zinc-800/40 px-2.5 py-1 text-[11px] text-zinc-400"
                   }
                 >
-                  {lab.ready ? "متاح" : "قريبًا"}
+                  {lab.ready ? "Available" : "Coming soon"}
                 </span>
               </div>
               <h2 className="mt-3 text-base font-semibold text-white">{lab.title}</h2>
@@ -85,7 +85,7 @@ export default async function LabsPage() {
                 <span>{lab.tag}</span>
                 {lab.ready && (
                   <span className="inline-flex items-center gap-1 text-violet-300">
-                    ابدأ <ArrowLeft className="h-3.5 w-3.5" />
+                    Start <ArrowLeft className="h-3.5 w-3.5" />
                   </span>
                 )}
               </div>

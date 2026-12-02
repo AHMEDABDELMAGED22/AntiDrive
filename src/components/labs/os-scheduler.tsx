@@ -14,9 +14,9 @@ const COLORS = [
 ];
 
 const ALGOS = [
-  { id: "fcfs", label: "FCFS", hint: "اللي يوصل الأول يتنفذ الأول، من غير قطع." },
-  { id: "sjf", label: "SJF", hint: "أقصر عملية جاهزة تتنفذ الأول (non-preemptive)." },
-  { id: "rr", label: "Round Robin", hint: "كل عملية تاخد شريحة وقت (quantum) وبعدها تدور." },
+  { id: "fcfs", label: "FCFS", hint: "First come, first served, with no preemption." },
+  { id: "sjf", label: "SJF", hint: "The shortest ready process runs first (non-preemptive)." },
+  { id: "rr", label: "Round Robin", hint: "Each process gets one time slice (quantum), then goes to the back of the queue." },
 ];
 
 const DEFAULT_PROCESSES: LabProcess[] = [
@@ -85,7 +85,7 @@ export function OsScheduler() {
           <table className="w-full min-w-[320px] text-sm">
             <thead>
               <tr className="text-right text-xs text-zinc-500">
-                <th className="pb-2 font-medium">العملية</th>
+                <th className="pb-2 font-medium">Process</th>
                 <th className="pb-2 font-medium">Arrival</th>
                 <th className="pb-2 font-medium">Burst</th>
                 <th className="pb-2" />
@@ -128,7 +128,7 @@ export function OsScheduler() {
                       onClick={() => setProcesses((prev) => prev.filter((x) => x.id !== p.id))}
                       className="rounded-lg border border-zinc-800 px-2 py-1 text-xs text-zinc-500 hover:border-rose-500/40 hover:text-rose-300"
                     >
-                      حذف
+                      Remove
                     </button>
                   </td>
                 </tr>
@@ -142,13 +142,13 @@ export function OsScheduler() {
             onClick={addProcess}
             className="rounded-xl border border-zinc-800 bg-zinc-950/40 px-3 py-1.5 text-xs text-zinc-300 hover:border-violet-500/40 hover:text-white"
           >
-            + عملية
+            + Process
           </button>
           <button
             onClick={reset}
             className="rounded-xl border border-zinc-800 bg-zinc-950/40 px-3 py-1.5 text-xs text-zinc-400 hover:text-white"
           >
-            رجّع المثال
+            Reset example
           </button>
         </div>
       </div>
@@ -188,11 +188,11 @@ export function OsScheduler() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4">
-          <div className="text-xs text-zinc-500">متوسط الانتظار (avg waiting)</div>
+          <div className="text-xs text-zinc-500">Average waiting time</div>
           <div className="mt-1 text-2xl font-bold text-violet-300">{result.avgWaiting}</div>
         </div>
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4">
-          <div className="text-xs text-zinc-500">متوسط البقاء (avg turnaround)</div>
+          <div className="text-xs text-zinc-500">Average turnaround time</div>
           <div className="mt-1 text-2xl font-bold text-emerald-300">{result.avgTurnaround}</div>
         </div>
       </div>
@@ -225,8 +225,8 @@ export function OsScheduler() {
       </div>
 
       <p className="text-xs leading-6 text-zinc-500">
-        Waiting time = Finish − Arrival − Burst، و Turnaround = Finish − Arrival. جرّب نفس العمليات على FCFS وSJF
-        وقارن المتوسطات — ده اللي بيتسأل عليه في الامتحان.
+        Waiting time = Finish − Arrival − Burst, and Turnaround = Finish − Arrival. Run the same processes
+        through FCFS and SJF and compare the averages; this is exactly what the exam asks.
       </p>
     </div>
   );

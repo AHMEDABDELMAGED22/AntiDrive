@@ -20,11 +20,11 @@ interface AlgoTask {
 const TASKS: AlgoTask[] = [
   {
     id: "sjf",
-    title: "١) SJF — أقصر عملية الأول",
+    title: "1) SJF — shortest job first",
     prompt:
-      "اكتب دالة sjf(processes) بترجع ترتيب التنفيذ: مصفوفة فيها اسم كل عملية بالترتيب اللي اتنفذت بيه (non-preemptive: كل ما تخلص عملية تختار أقصر عملية جاهزة).",
+      "Write a function sjf(processes) that returns the execution order: an array of process names in the order they ran. It is non-preemptive: whenever a process finishes, pick the shortest ready process.",
     signature: "sjf([{name:'P1',arrival:0,burst:5}, ...]) → ['P1','P4','P2','P3']",
-    starter: "function sjf(processes) {\n  // اكتب الخوارزمية هنا\n  return [];\n}",
+    starter: "function sjf(processes) {\n  // write the algorithm here\n  return [];\n}",
     cases: [
       {
         args: `[{name:'P1',arrival:0,burst:5},{name:'P2',arrival:1,burst:3},{name:'P3',arrival:2,burst:8},{name:'P4',arrival:3,burst:2}]`,
@@ -38,11 +38,11 @@ const TASKS: AlgoTask[] = [
   },
   {
     id: "rr",
-    title: "٢) Round Robin",
+    title: "2) Round Robin",
     prompt:
-      "اكتب دالة rr(processes, q) بترجع الـtimeline: مصفوفة فيها [اسم العملية, وقت البداية, وقت النهاية] لكل شريحة وقت.",
+      "Write a function rr(processes, q) that returns the timeline: an array of [process name, start time, end time] for every time slice.",
     signature: "rr(processes, 3) → [['P1',0,3],['P2',3,6], ...]",
-    starter: "function rr(processes, q) {\n  // اكتب الخوارزمية هنا\n  return [];\n}",
+    starter: "function rr(processes, q) {\n  // write the algorithm here\n  return [];\n}",
     cases: [
       {
         args: `[{name:'P1',arrival:0,burst:5},{name:'P2',arrival:1,burst:3},{name:'P3',arrival:2,burst:8},{name:'P4',arrival:3,burst:2}], 3`,
@@ -68,12 +68,12 @@ export function OsAlgo() {
       const factory = new Function(`${code}\nreturn typeof ${fnName} === 'function' ? ${fnName} : null;`);
       const candidate = factory();
       if (typeof candidate !== "function") {
-        setError(`لازم تعرّف دالة اسمها ${fnName}.`);
+        setError(`You must define a function named ${fnName}.`);
         return;
       }
       fn = candidate as (...args: unknown[]) => unknown;
     } catch (err) {
-      setError(`خطأ في الكود: ${(err as Error).message}`);
+      setError(`Code error: ${(err as Error).message}`);
       return;
     }
 
@@ -136,7 +136,7 @@ export function OsAlgo() {
           onClick={run}
           className="whitespace-nowrap rounded-xl border border-violet-500/40 bg-violet-500/15 px-4 py-2 text-xs font-medium text-violet-200 hover:bg-violet-500/25"
         >
-          شغّل على حالات الاختبار
+          Run against the test cases
         </button>
         <button
           onClick={() => {
@@ -146,7 +146,7 @@ export function OsAlgo() {
           }}
           className="rounded-xl border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs text-zinc-400 hover:text-white"
         >
-          رجّع البداية
+          Reset
         </button>
       </div>
 
@@ -163,7 +163,7 @@ export function OsAlgo() {
               )}
             >
               <div className={r.pass ? "font-semibold text-emerald-300" : "font-semibold text-rose-300"}>
-                حالة {i + 1}: {r.pass ? "نجحت ✅" : "فشلت ❌"}
+                case {i + 1}: {r.pass ? "passed ✅" : "failed ❌"}
               </div>
               {!r.pass && (
                 <div className="mt-1 space-y-0.5 font-mono text-zinc-400" dir="ltr">
@@ -177,8 +177,8 @@ export function OsAlgo() {
       )}
 
       <p className="text-xs leading-6 text-zinc-500">
-        كودك بيتنفذ فعليًا جوه المتصفح على حالات اختبار حقيقية — مش محاكاة جاهزة. لو النتيجة مش مطابقة هيوريك اللي طلع
-        واللي المفروض يطلع.
+        Your code really runs in the browser against real test cases. When the result does not match, it shows
+        what your function returned next to what it should return.
       </p>
     </div>
   );

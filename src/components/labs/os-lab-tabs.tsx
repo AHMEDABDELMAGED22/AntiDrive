@@ -9,18 +9,18 @@ import { OsAlgo } from "@/components/labs/os-algo";
 import { OsLabTraining } from "@/components/labs/os-lab-training";
 
 const TABS = [
-  { id: "labs", label: "تدريب اللابات" },
-  { id: "terminal", label: "تيرمنال الأوامر" },
-  { id: "algo", label: "تمارين الخوارزميات" },
-  { id: "sched", label: "محاكي الجدولة" },
-  { id: "dead", label: "الجمود (Banker)" },
+  { id: "labs", label: "Lab training" },
+  { id: "terminal", label: "Command terminal" },
+  { id: "algo", label: "Algorithm drills" },
+  { id: "sched", label: "Scheduling simulator" },
+  { id: "dead", label: "Deadlock (Banker)" },
 ];
 
 export function OsLabTabs() {
   const [tab, setTab] = useState("labs");
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 text-left" dir="ltr">
       <div className="flex flex-wrap gap-2">
         {TABS.map((t) => (
           <button

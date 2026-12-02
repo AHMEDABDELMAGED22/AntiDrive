@@ -6,7 +6,7 @@ import { initialState, runCommand, TERMINAL_TASKS, type TermState } from "@/lib/
 export function OsTerminal() {
   const [state, setState] = useState<TermState>(initialState);
   const [lines, setLines] = useState<{ kind: "in" | "out"; text: string }[]>([
-    { kind: "out", text: "OS Lab terminal — اكتب help عشان تشوف الأوامر." },
+    { kind: "out", text: "OS lab terminal — type help to list the commands." },
   ]);
   const [value, setValue] = useState("");
   const endRef = useRef<HTMLDivElement | null>(null);
@@ -17,7 +17,7 @@ export function OsTerminal() {
     const result = runCommand(state, command);
     const prompt = `${state.cwd} $ ${command}`;
     if (result.output[0] === "__CLEAR__") {
-      setLines([{ kind: "out", text: "الشاشة اتنضفت." }]);
+      setLines([{ kind: "out", text: "Screen cleared." }]);
     } else {
       setLines((prev) => [
         ...prev,
@@ -36,7 +36,7 @@ export function OsTerminal() {
     <div className="space-y-4">
       <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4">
         <div className="mb-2 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-white">مهام اللاب</h3>
+          <h3 className="text-sm font-semibold text-white">Lab tasks</h3>
           <span className="text-xs text-zinc-400">{done} / {TERMINAL_TASKS.length}</span>
         </div>
         <ul className="space-y-2">
@@ -91,14 +91,14 @@ export function OsTerminal() {
             placeholder="ls"
           />
           <button type="submit" className="shrink-0 rounded-lg border border-violet-500/40 bg-violet-500/15 px-3 py-1.5 text-xs text-violet-200">
-            نفّذ
+            Run
           </button>
         </form>
       </div>
 
       <p className="text-xs leading-6 text-zinc-500">
-        ده تيرمنال محاكي جوه المتصفح: نظام ملفات وعمليات وهمية بنفس شكل أوامر اللينكس اللي في اللاب. مفيش سيرفر ولا
-        أوامر حقيقية بتتنفذ على جهازك.
+        This is a simulated terminal inside the browser: a small file system and process table with the same
+        Linux-style commands you use in the lab. Nothing runs on your own machine.
       </p>
     </div>
   );

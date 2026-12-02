@@ -113,7 +113,7 @@ export function OsDeadlock() {
         onClick={() => setChecked(true)}
         className="rounded-xl border border-violet-500/40 bg-violet-500/15 px-4 py-2 text-sm font-medium text-violet-200 hover:bg-violet-500/25"
       >
-        افحص الـsafe state
+        Check the safe state
       </button>
 
       {checked && (
@@ -125,7 +125,7 @@ export function OsDeadlock() {
           }
         >
           <div className={result.safe ? "text-sm font-semibold text-emerald-300" : "text-sm font-semibold text-rose-300"}>
-            {result.safe ? "Safe state ✅" : "Unsafe state ❌ — مش آمن، ممكن يحصل deadlock"}
+            {result.safe ? "Safe state ✅" : "Unsafe state ❌ — a deadlock is possible"}
           </div>
           {result.safe ? (
             <>
@@ -149,8 +149,9 @@ export function OsDeadlock() {
       )}
 
       <p className="text-xs leading-6 text-zinc-500">
-        Need = Max − Allocation. لو لقيت ترتيب كل عمليه فيه Need أصغر من أو يساوي المتاح (Work) وكل ما تخلص عملية
-        ترجّع اللي معاها للـWork، يبقى النظام safe. لو مفيش، يبقى unsafe.
+        Need = Max − Allocation. If you can find an order in which every process needs no more than the work
+        currently available, and each finished process returns what it holds to the available work, the state is
+        safe. If no such order exists, the state is unsafe.
       </p>
     </div>
   );
