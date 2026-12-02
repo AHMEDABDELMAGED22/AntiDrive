@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Cpu } from "lucide-react";
 import { requireAuthWithProfile } from "@/services/auth.service";
-import { OsScheduler } from "@/components/labs/os-scheduler";
+import { OsLabTabs } from "@/components/labs/os-lab-tabs";
 
 export const metadata = {
   title: "OS lab — CPU scheduling | AntiDrive",
@@ -24,11 +24,11 @@ export default async function OsLabPage() {
           Lab — CPU Scheduling
         </h1>
         <p className="text-zinc-400 text-sm mt-2 ml-[52px]">
-          عدّل العمليات، بدّل الخوارزمية، وشوف الـGantt والـwaiting time بيتحسبوا إزاي.
+          اتدرّب على أوامر اللينكس خطوة بخطوة، اكتب خوارزميات SJF و Round Robin بنفسك وشغّلها، وشوف الـGantt.
         </p>
       </div>
 
-      <OsScheduler />
+      <OsLabTabs />
     </div>
   );
 }
