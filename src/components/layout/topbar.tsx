@@ -99,11 +99,33 @@ export function Topbar({ profile, workspaceId }: TopbarProps) {
                   </Link>
                 );
               })}
+              <div className="pt-2 mt-2 border-t border-zinc-800">
+                <button
+                  type="button"
+                  onClick={() => signOut()}
+                  className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-[13px] font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors sm:text-sm"
+                >
+                  <LogOut className="h-5 w-5" />
+                  <span>Sign out</span>
+                </button>
+              </div>
             </nav>
           </SheetContent>
         </Sheet>
         <h2 className="text-lg font-semibold text-white">{pageTitle}</h2>
       </div>
+
+      <div className="flex items-center gap-1 sm:gap-2">
+        <Button
+          variant="ghost"
+          onClick={() => signOut()}
+          title="Sign out"
+          aria-label="Sign out"
+          className="text-zinc-400 hover:text-red-400 hover:bg-red-500/10 gap-2"
+        >
+          <LogOut className="h-4 w-4" />
+          <span className="hidden sm:inline">Sign out</span>
+        </Button>
 
       {/* User menu */}
       <DropdownMenu>
@@ -126,6 +148,7 @@ export function Topbar({ profile, workspaceId }: TopbarProps) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      </div>
     </header>
   );
 }
