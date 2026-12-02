@@ -6,8 +6,10 @@ import { OsScheduler } from "@/components/labs/os-scheduler";
 import { OsDeadlock } from "@/components/labs/os-deadlock";
 import { OsTerminal } from "@/components/labs/os-terminal";
 import { OsAlgo } from "@/components/labs/os-algo";
+import { OsLabTraining } from "@/components/labs/os-lab-training";
 
 const TABS = [
+  { id: "labs", label: "تدريب اللابات" },
   { id: "terminal", label: "تيرمنال الأوامر" },
   { id: "algo", label: "تمارين الخوارزميات" },
   { id: "sched", label: "محاكي الجدولة" },
@@ -15,7 +17,7 @@ const TABS = [
 ];
 
 export function OsLabTabs() {
-  const [tab, setTab] = useState("terminal");
+  const [tab, setTab] = useState("labs");
 
   return (
     <div className="space-y-4">
@@ -36,6 +38,7 @@ export function OsLabTabs() {
         ))}
       </div>
 
+      {tab === "labs" && <OsLabTraining />}
       {tab === "terminal" && <OsTerminal />}
       {tab === "algo" && <OsAlgo />}
       {tab === "sched" && <OsScheduler />}
