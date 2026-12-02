@@ -172,16 +172,30 @@ export function QuizBankPlayer({ questions }: Props) {
           </div>
         )}
 
+        {!isChoice && question.rubric && question.rubric.length > 0 && (
+          <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
+            <p className="mb-1 text-[11px] font-semibold text-zinc-400">بتتصحح على</p>
+            <ul className="space-y-1">
+              {question.rubric.map((item) => (
+                <li key={item.label} className="flex items-center gap-2 text-[11px] text-zinc-500">
+                  <span className="h-1 w-1 rounded-full bg-zinc-600" />
+                  <span dir="auto">{item.label}</span>
+                  <span className="text-zinc-600">({item.weight}%)</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         {!isChoice && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() =>
-                setGraded((prev) => ({
-                  ...prev,
-                  [question.id]: gradeWithRubric(written[question.id], question.rubric),
-                }))
-              }
+              onClick={() => {
+                const result = gradeWithRubric(written[question.id], question.rubric);
+                setGraded((prev) => ({ ...prev, [question.id]: result }));
+                setRevealed((prev) => ({ ...prev, [question.id]: true }));
+              }}
               className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-700"
             >
               صحّح إجابتي
@@ -203,7 +217,13 @@ export function QuizBankPlayer({ questions }: Props) {
 
         {!isChoice && graded[question.id] && <ScoreBar grade={graded[question.id]!} />}
 
-        {!isChoice && revealed[question.id] && question.answer && (
+        {!isChoice && revealed[question.id] && !(question.rubric && question.rubric.length > 0) && (
+          <p className="mt-3 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2 text-[11px] leading-6 text-amber-200/80">
+            السؤال ده مقالي بيتصحح يدوي — قارن إجابتك بالإجابة النموذجية تحت.
+          </p>
+        )}
+
+        {!isChoice && (revealed[question.id] || graded[question.id]) && question.answer && (
           <pre
             className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[12px] leading-relaxed text-emerald-200"
             dir={isCode ? "ltr" : "auto"}
@@ -212,7 +232,7 @@ export function QuizBankPlayer({ questions }: Props) {
           </pre>
         )}
 
-        {!isChoice && revealed[question.id] && question.explanation && (
+        {!isChoice && (revealed[question.id] || graded[question.id]) && question.explanation && (
           <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-zinc-400" dir="auto">
             {question.explanation}
           </p>

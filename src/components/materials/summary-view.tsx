@@ -135,7 +135,7 @@ function parseSummary(markdown: string): Block[] {
 
 function Inline({ text }: { text: string }) {
   const nodes: ReactNode[] = [];
-  const token = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  const token = /(\*\*[^*]+\*\*|==[^=]+==|`[^`]+`)/g;
   let last = 0;
   let key = 0;
 
@@ -152,6 +152,16 @@ function Inline({ text }: { text: string }) {
         <strong key={`b${key++}`} className="font-semibold text-zinc-100">
           {hasArabic(inner) ? inner : <bdi>{inner}</bdi>}
         </strong>,
+      );
+    } else if (value.startsWith("==")) {
+      const inner = value.slice(2, -2);
+      nodes.push(
+        <span
+          key={`m${key++}`}
+          className="rounded bg-amber-400/15 px-1 py-0.5 font-semibold text-amber-100"
+        >
+          {hasArabic(inner) ? inner : <bdi>{inner}</bdi>}
+        </span>,
       );
     } else {
       nodes.push(
