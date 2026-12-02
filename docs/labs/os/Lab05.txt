@@ -1,0 +1,195 @@
+                                                    Operating Systems
+                                           Lab 05: CPU Scheduling - (FCFS)
+How this lab is organized
+    Part      Content                                                                         Goal
+
+    Part 1    Theory: CPU scheduling, FCFS, time metrics, Gantt chart, convoy effect          Understand the concepts
+
+    Part 2    Building blocks in C# (Define, Sort, Calculate, Display)                        Learn each step
+
+    Part 3    Exercises                                                                       Practice
+
+
+Part 1: Theory
+1.1 What is CPU scheduling?
+A computer usually has many processes that are ready to run but only one (or a few) CPU. The part of the Operating
+System that decides which ready process gets the CPU next is called the CPU Scheduler. The processes that are
+waiting stay in the Ready Queue.
+
+1.2 The FCFS algorithm
+First-Come, First-Served (FCFS) is the simplest scheduling algorithm: the process that arrives first is served first,
+exactly like people waiting in a line at a bank.
+
+1.3 Worked example
+Four processes arrive as follows:
+Step 1: Sort by arrival time: P1, P2, P3, P4.
+Step 2: Draw the Gantt chart. A Gantt chart shows who uses the CPU
+and when.
+
+              P1                  P2                           P3                                P4
+0                             5            8                                       16                           22
+
+
+Step 3: Calculate CT, TAT and WT for every process:
+
+    Process             AT         BT          CT       TAT = CT - AT                     WT = TAT - BT
+
+    P1                    0         5           5       5-0=5                             5-5=0
+
+    P2                    1         3           8       8-1=7                             7-3=4
+
+    P3                    2         8          16       16 - 2 = 14                       14 - 8 = 6
+
+    P4                    3         6          22       22 - 3 = 19                       19 - 6 = 13
+
+
+Average TAT = (5 + 7 + 14 + 19) / 4 = 11.25             Average WT = (0 + 4 + 6 + 13) / 4 = 5.75
+
+     Conclusion: In FCFS the order of arrival decides the result. The same processes can give a very different average
+     waiting time just by changing the order.
+
+
+1.4 CPU idle time
+If the CPU finishes all arrived processes and the next process has not arrived yet, the CPU waits (idle). So the start time
+is not always the previous completion time:
+
+    Start Time = Max(Current Time, Arrival Time)
+
+
+
+
+Dr. Ali A. Ahmed                                                                  Operating Systems | Lab 05 | Page 1
+Part 2: Individual Commands
+Each snippet below builds one step of the FCFS program. The first lines of the file are:
+
+ using System;
+ using System.Linq;               // OrderBy, Average, Sum, Max
+ using System.Diagnostics;        // only for Group F (real processes)
+
+
+Group A: Define the processes
+A small class stores the data of one process. Put it outside Main(), and put the array inside Main().
+
+ class Job
+ {
+     public string Name;
+     public int Arrival, Burst;                                    // input
+     public int Start, Completion, Turnaround, Waiting;            // results
+ }
+
+ Job[] jobs =
+ {
+     new Job { Name = "P1", Arrival = 0, Burst = 5 },
+     new Job { Name = "P2", Arrival = 1, Burst = 3 },
+     new Job { Name = "P3", Arrival = 2, Burst = 8 },
+     new Job { Name = "P4", Arrival = 3, Burst = 6 }
+ };
+
+
+Group B: Sort by arrival time
+ jobs = jobs.OrderBy(j => j.Arrival).ToArray();
+
+This is the only rule of FCFS: serve by arrival time. OrderBy is stable, so processes with the same arrival time keep the
+order in which you wrote them.
+
+Group C: Calculate the times
+ int time = 0;                                            // the CPU clock
+ foreach (Job j in jobs)
+ {
+     if (time < j.Arrival) time = j.Arrival;              // CPU is idle until arrival
+     j.Start = time;
+     j.Completion = time + j.Burst;
+     j.Turnaround = j.Completion - j.Arrival;
+     j.Waiting = j.Turnaround - j.Burst;
+     time = j.Completion;                                 // CPU becomes free
+ }
+
+Important concept: the loop does not run anything. It only moves a clock forward and applies the formulas of Part 2.3.
+
+Group D: Display the results table and averages
+ Console.WriteLine("PID | AT | BT | CT | TAT | WT");
+ Console.WriteLine("----+----+----+----+-----+----");
+ foreach (Job j in jobs)
+     Console.WriteLine($"{j.Name,-3} | {j.Arrival,2} | {j.Burst,2} | " +
+                       $"{j.Completion,2} | {j.Turnaround,3} | {j.Waiting,2}");
+
+ Console.WriteLine($"Average TAT = {jobs.Average(j => j.Turnaround):F2}");
+ Console.WriteLine($"Average WT = {jobs.Average(j => j.Waiting):F2}");
+
+ int busy = jobs.Sum(j => j.Burst);
+ int total = jobs.Max(j => j.Completion);
+ Console.WriteLine($"CPU Utilization = {100.0 * busy / total:F2} %");
+
+
+
+
+Dr. Ali A. Ahmed                                                           Operating Systems | Lab 05 | Page 2
+Output
+ PID | AT | BT | CT | TAT | WT
+ ----+----+----+----+-----+----
+ P1 | 0 | 5 | 5 |       5 | 0
+ P2 | 1 | 3 | 8 |       7 | 4
+ P3 | 2 | 8 | 16 | 14 | 6
+ P4 | 3 | 6 | 22 | 19 | 13
+ Average TAT = 11.25
+ Average WT = 5.75
+ CPU Utilization = 100.00 %
+
+In the format {j.Name,-3} the number after the comma is the column width (negative = left aligned). F2 means two digits
+after the decimal point.
+
+
+Part 3: Lab Exercises
+Exercise 1: Basic FCFS (all arrive at time 0). Write a C# program that calculates CT, TAT and WT for the following
+processes using FCFS, then displays the table, the average TAT and the average WT.
+
+ Process              AT           BT
+
+ P1                    0            6
+
+ P2                    0            8
+
+ P3                    0            7
+
+ P4                    0            3
+
+
+Expected output
+ PID | AT | BT | CT | TAT | WT
+ ----+----+----+----+-----+----
+ P1 | 0 | 6 | 6 |       6 | 0
+ P2 | 0 | 8 | 14 | 14 | 6
+ P3 | 0 | 7 | 21 | 21 | 14
+ P4 | 0 | 3 | 24 | 24 | 21
+ Average TAT = 16.25
+ Average WT = 10.25
+
+Exercise 2: Different arrival times and idle CPU. The processes below are not sorted. Your program must sort them
+first, handle the idle time, and also display the Gantt chart and the CPU utilization.
+
+ Process              AT           BT
+
+ P1                    5            3
+
+ P2                    0            4
+
+ P3                   16            2
+
+ P4                    2            6
+
+
+Expected output
+ PID | AT | BT | CT | TAT | WT
+ ----+----+----+----+-----+----
+ P2 | 0 | 4 | 4 |       4 | 0
+ P4 | 2 | 6 | 10 |      8 | 2
+ P1 | 5 | 3 | 13 |      8 | 5
+ P3 | 16 | 2 | 18 |     2 | 0
+ Average TAT = 5.50
+ Average WT = 1.75
+ CPU Utilization = 83.33 %
+ | P2   | P4   | P1   | idle | P3        |
+ 0      4      10     13     16          18
+
+Dr. Ali A. Ahmed                                                        Operating Systems | Lab 05 | Page 3
+

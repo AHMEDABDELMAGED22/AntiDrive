@@ -1,0 +1,105 @@
+                                                   Operating Systems
+                                                    Lab 03: Threads
+How this lab is organized
+ Part             Content                                                                             Goal
+ Part 1           Process vs. Thread                                                                  Understand the concepts
+ Part 2           Task Manager (Threads column)                                                       Observe threads
+ Part 3           Individual commands (Create, Join, Info, Parameters, Background, lock)              Learn each command
+ Part 4           Exercises                                                                           Practice
+
+
+Part 2: Process vs. Thread
+ Aspect                 Process                                                  Thread
+ Definition             A program in execution                                   Unit of execution inside a process
+ Memory                 Own separate address space                               Shares the address space of its process
+ Own resources          Code, data, heap, files                                  Stack, registers, program counter
+ Creation cost          Heavy (slow)                                             Light (fast)
+ Communication          Needs OS support (IPC)                                   Directly through shared variables
+ If it crashes          Usually other processes are not affected                 The whole process may go down
+
+
+Thread life cycle
+ State (ThreadState)          Meaning                                                              How a thread gets there
+ Unstarted                    Thread object created, Start() not called yet                        new Thread(...)
+
+ Running                      Executing, or ready and waiting for the CPU                          t.Start()
+
+ WaitSleepJoin                Blocked: sleeping, waiting for a lock, or waiting in Join            Thread.Sleep, Join,
+                                                                                                   lock
+ Stopped                      The thread method has finished                                       End of the method
+
+
+Part 2: Task Manager
+1. Open Task Manager using Ctrl + Shift + Esc.
+2. Open the Details tab, right-click any column header and choose Select columns, then tick Threads.
+3. Click the Threads column to sort. Which process has the most threads?
+4. Open two applications (for example a browser and Notepad) and compare their thread counts.
+5. In the Performance tab, select CPU and read the Processes, Threads and Handles totals at the bottom.
+
+
+
+
+           Dr. Ali A. Ahmed                                                                 Advanced Operating Systems | Lab 02 | Page 1
+Part 3: Individual Commands
+Each snippet below is short and can be pasted inside a console program. All of them need these lines at the top of the file:
+ using System;
+ using System.Threading;
+ using System.Diagnostics;           // only for Group I
+
+
+Methods called from Main() must be static and written inside the same class.
+
+Create and start a thread
+ static void PrintNumbers()
+ {                                                                         Output
+     for (int i = 1; i <= 5; i++)
+     {                                                                     Main thread continues...
+         Console.WriteLine("Worker: " + i);
+         Thread.Sleep(500);                 // pause this thread for 500 msMain Thread: 1
+     }                                                                     Worker: 1
+ }                                                                         Main Thread: 2
+                                                                                                   Worker: 2
+ static void Main()                                                                                Worker: 3
+ {                                                                                                 Main Thread: 3
+     Thread t = new Thread(PrintNumbers);   // created, not running yet
+                                                                                                   Worker: 4
+     t.Start();                             // ask the OS to run it
+     Console.WriteLine("Main thread continues...");                                                Main Thread: 4
+     for (int i = 1; i <= 5; i++)                                                                  Worker: 5
+     {                                                                                             Main Thread: 5
+         Console.WriteLine("Main Thread: " + i);
+         Thread.Sleep(500);
+     }                                                                                             Note:(Other lines may swap)
+
+ }
+
+
+
+Part 4: Lab Exercises
+Exercise 1: Multiple threads. Create 3 threads. Each thread must display its own name (Worker-1, Worker-2, Worker-3) and its
+managed thread ID. Use Join so that Main prints "All done" last.
+ Output
+ Worker-1 | ID: 4
+ Worker-3 | ID: 6
+ Worker-2 | ID: 5
+ All done
+
+
+
+Quick Reference
+ Task                    Command                                                 What it does
+ Create a thread         new Thread(Method)                                      Creates a thread object (state: Unstarted)
+ Start a thread          t.Start()                                               Asks the OS to run the thread
+ Wait for a thread       t.Join()                                                Blocks the caller until t finishes
+ Pause a thread          Thread.Sleep(ms)                                        Pauses the current thread for ms milliseconds
+ Current thread          Thread.CurrentThread                                    Returns the thread that runs this line
+ Show info               t.ManagedThreadId t.Name t.ThreadState                  Properties describing a thread
+                         t.IsBackground t.Priority
+ Protect shared data     lock (obj) { ... }                                      Only one thread at a time enters the block
+ Threads in a process    Process.GetCurrentProcess().Threads.Count               Number of threads of your own process
+
+
+
+
+          Dr. Ali A. Ahmed                                                       Advanced Operating Systems | Lab 02 | Page 2
+

@@ -1,0 +1,131 @@
+                                             Operating Systems
+                                           Lab 04: File Operations
+
+How this lab is organized
+     Part       File I/O Concepts (Write, Append, Read)                        Goal
+     Part 1     File I/O Concepts (Write, Append, Read)                        Understand the concepts
+     Part 2     Observing the Output File                                      See the files your code creates
+                Individual Commands (WriteAllLines, WriteAllText,
+     Part 3     AppendAllLines, AppendAllText, ReadAllText,                    Learn each command
+                ReadAllLines)
+     Part 4     Exercises                                                      Practice
+
+Part 1: File I/O Concepts
+Write vs. Append
+     Mode                      Meaning                              File.WriteAllText / File.WriteAllLines
+                               File is replaced if it exists, or    File.WriteAllText / File.WriteAllLines
+     Write (overwrite)
+                               created if not
+                               New content is added after what is   File.AppendAllText / File.AppendAllLines
+     Append
+                               already there
+
+
+Part 2: Observing the Output File
+    1.   Run any of the write examples in Part 3 once.
+    2.   Open File Explorer and go to the project's bin/Debug/net... folder (or wherever your working directory is) — that is
+         where console apps write relative paths like "students.txt" by default.
+    3.   Open the .txt file in Notepad and check its content matches what the code wrote.
+    4.   Run the same program again without changing the code — compare: did it overwrite the file, or add to it?
+    5.   Run one of the append examples next, then reopen the file to see the new lines added after the old ones.
+
+Part 3: Individual Commands
+Each snippet below can be pasted inside a console program. All of them need this line at the top of the file:
+  using System.IO;
+  File.WriteAllLines — write an array, one line each
+  string path = "students.txt";
+  string[] students = { "Ali", "Mona", "Omar", "Sara" };
+  File.WriteAllLines(path, students);
+  Console.WriteLine("File created and written successfully!");
+ Creates (or overwrites) students.txt and writes each array element as its own line.
+
+Append — File.AppendAllLines
+  string[] new_students = { "Ahmed", "Aya" };
+  File.AppendAllLines(path, new_students);
+  Console.WriteLine("Records appended successfully!");
+
+
+
+
+   Dr. Ali A. Ahmed | Eng. Hadeer                                                    Operating Systems | Lab 04 | Page 1
+Output file (students.txt):
+  Ali
+  Mona
+  Omar
+  Sara
+  Ahmed
+  Aya
+  File.WriteAllText — write one block of text
+  string path = "info.txt";
+  string text = "Hello Students!\nThis is our programming class.";
+  File.WriteAllText(path, text);
+  Console.WriteLine("File created and written successfully!");
+ Writes (or overwrites) the whole string in one call — \n inside the string starts a new line.
+
+Append — File.AppendAllText
+  string new_text = "that's section 1";
+  File.AppendAllText(path, new_text);
+  Console.WriteLine("Record appended successfully!");
+
+Output file (info.txt):
+  Hello Students!
+  This is our programming class.that's section 1
+ AppendAllText adds right after the last character with no automatic new line — that is why "that's section 1" sticks to
+ the line above unless the text itself starts with \n.
+  File.ReadAllText — read the whole file at once
+  string path = "sec3.txt";
+  string content = File.ReadAllText(path);
+  Console.WriteLine(content);
+
+Loads the entire file into one string, including its line breaks.
+  File.ReadAllLines — read into an array
+  string path = "sec3.txt";
+  string[] lines = File.ReadAllLines(path);
+  foreach (string line in lines)
+  {
+      Console.WriteLine(line);
+  }
+ Loads the file as an array of strings, one element per line — convenient for looping over.
+
+Part 4: Lab Exercises
+Exercise 1: Write then read. Ask the user to enter 3 student names and grades from the console. Store each one
+as Name - Grade in a string array, write the array to students_grades.txt using File.WriteAllLines, then read the
+file using File.ReadAllLines and print every line back to the console, numbered.
+Output
+  Enter student name: Hana
+  Enter grade: A
+  Enter student name: Youssef
+  Enter grade: B+
+  Enter student name: Laila
+  Enter grade: A-
+
+  File written successfully!
+
+
+    Dr. Ali A. Ahmed | Eng. Hadeer                                                      Operating Systems | Lab 04 | Page 2
+ Reading back from students_grades.txt:
+ 1. Hana - A
+ 2. Youssef - B+
+ 3. Laila - A-
+
+Quick Reference
+   Task                            Command                            What it does
+                                                                      Creates/overwrites file, one array item
+   Write all lines                 File.WriteAllLines(path, array)
+                                                                      per line
+   Write all text                  File.WriteAllText(path, text)      Creates/overwrites file with one string
+   Append lines                    File.AppendAllLines(path, array)   Adds lines after existing content
+                                                                      Adds text right after existing content, no
+   Append text                     File.AppendAllText(path, text)
+                                                                      new line added
+   Read all text                   File.ReadAllText(path)             Loads whole file as one string
+                                                                      Loads file as a string array, one line per
+   Read all lines                  File.ReadAllLines(path)
+                                                                      element
+   Required namespace              using System.IO;                   Needed for File methods
+
+
+
+
+  Dr. Ali A. Ahmed | Eng. Hadeer                                        Operating Systems | Lab 04 | Page 3
+

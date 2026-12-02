@@ -1,0 +1,245 @@
+                        Lab 1
+
+
+
+     Operating Systems
+
+From the PC Case to the Operating System
+Hardware, Firmware, and the Boot Process
+
+
+
+
+                     Dr. Ali A. Ahmed
+1. The Big Picture: Core Terms
+
+
+
+
+  01
+                                         02                                           03
+  Hardware
+                                         Software                                     Firmware
+  Physical components seen or touched:
+                                         Instructions telling hardware tasks — e.g.   Low-level software; BIOS/UEFI initializes
+  CPU, RAM, motherboard, storage.
+                                         an operating system.                         the motherboard.
+2. What’s Inside the Case?
+
+
+
+
+                             Motherboard
+                             Main platform connecting all hardware components.
+
+
+
+                             CPU + Cooler
+                             Executes program instructions and processes data.
+
+
+
+                             RAM & Storage
+                             Volatile working memory and persistent storage drives.
+3. Motherboard Anatomy
+
+
+
+
+                         CPU Socket
+                         Where the processor is securely installed.
+
+
+
+                         RAM Slots
+                         Slots for inserting memory modules (DIMMs).
+
+
+
+                         PCIe Slots
+                         Expansion slots for graphics cards and peripherals.
+
+
+
+                         Storage Connectors
+                         SATA ports and M.2 slots for drives.
+4. CPU — Central Processing Unit
+
+
+
+
+                                   Core Processor Function
+                                   Executes instructions needed to run applications and the OS.
+                                   Communicates continuously with RAM and platform interfaces.
+
+
+
+
+                                   Teaching Cue: "CPU executes instructions; RAM holds working data."
+5. RAM — Random Access Memory
+
+
+
+
+                                Working Memory Role
+                                Holds data and instructions actively needed by the CPU.
+
+
+
+                                Volatile Nature
+                                Contents are completely lost when power is turned off.
+
+
+
+                                Form Factors
+                                DIMM modules for desktops; SO-DIMM for laptops.
+6. Storage — Persistent Data
+
+
+
+
+  HDD & SSD                                                    The Startup Bridge
+  Keeps data safely stored after system shutdown. Houses the   Firmware identifies a bootable storage device during startup, acting
+  Operating System files and user applications.                as the critical bridge from firmware to the OS.
+7. Component Connection Map
+
+
+
+
+      Motherboard                 CPU                    RAM                  Storage
+     Connects all parts   Processes instructions   Holds working data   Keeps persistent data
+8. Inside BIOS / UEFI Setup
+
+
+
+
+                              System Information
+                              Inspect CPU, memory size, storage devices, and temperature.
+
+
+
+
+                              Configuration & Security
+                              Manage boot priority, onboard devices, and Secure Boot options.
+                WHAT IS BIOS?
+
+
+• BIOS stands for Basic Input/Output System.
+
+• It's low-level firmware embedded on your computer's
+  motherboard.
+
+• BIOS initializes and tests hardware components during startup,
+  ensuring proper functionality.
+
+• It acts as an intermediary between the operating system (like
+  Windows) and your hardware.
+              WHAT IS BIOS?
+
+• The BIOS, as firmware, is stored on a chip soldered onto the
+ motherboard. This chip is typically a Read-Only Memory (ROM),
+ which means the information stored within cannot be easily
+ modified. However, some modern motherboards use a type of ROM
+ called Flash ROM (EEPROM), which allows for updates to the BIOS
+ firmware.
+                    WHAT IS BIOS?
+
+Here are some additional details about the storage location:
+
+• Physical location: The BIOS chip is usually located near the CPU socket on the
+
+  motherboard. It's often a small chip with the label "BIOS" or "UEFI" printed on it.
+
+• Connection: The chip is directly connected to the motherboard's circuitry,
+
+  allowing it to interact with the hardware components during the boot process.
+
+• Power: Even when the computer is turned off, the BIOS chip retains its contents
+
+  due to a small battery on the motherboard. This battery ensures the BIOS settings
+
+  are preserved and the system can boot up properly when powered on again.
+            WHY IS BIOS IMPORTANT?
+
+
+
+• Controls fundamental hardware settings.
+
+• Defines the boot order, specifying which device the computer
+  attempts to boot from first (e.g., hard drive, USB drive, etc.).
+
+• Manages power settings, including fan control and sleep/wake
+  functionality.
+
+• Offers security features like password protection for system
+  access.
+   TYPES OF BIOS
+
+
+• Traditional BIOS : The original and most common type, offering a text-based interface for configuration.
+
+• UEFI (Unified Extensible Firmware Interface):A newer and more advanced standard, often featuring
+
+  a graphical interface with support for larger storage devices and more complex security features. Most
+
+  modern systems use UEFI, although some may still offer a legacy BIOS mode for compatibility with older
+
+  operating systems.
+TYPES OF BIOS (BIOS)
+TYPES OF BIOS (UEFI)
+COMPAR I SON TAB L E
+                                   How to access the BIOS ?
+
+To access the BIOS, you need to press a specific key or combination of keys during the boot process.
+
+The exact key depends on your motherboard model and manufacturer, but it is usually one of the
+
+following: Del, F2, F10, F12, or Esc. You can also check the manual or the screen for instructions.
+
+Once you enter the BIOS, you will see a menu with various settings and options. You can use the arrow
+
+keys, Enter, and Esc to navigate and modify the settings.
+                                   The Work of BIOS
+
+When the power button is pressed BIOS is the first software that runs.
+It is responsible for mainly 3 things:
+
+
+ 1. POST (Power On Self Test)
+ 2. Basic IO
+ 3. Booting
+                          1. Power-On Self Test (POST)
+
+• POST: Power-On Self Test, a diagnostic phase.
+
+• Checks: Functionality of CPU, RAM, storage devices, and motherboard.
+
+• Errors: BIOS alerts you with beeps or messages if issues are found
+                              2. Basic Input/Output (I/O)
+• Once POST is complete, BIOS establishes basic communication channels between the hardware and
+  prepares them for further use. This includes:
+    • Initializing the keyboard and mouse, allowing you to interact with the system during the boot
+      process.
+    • Preparing the video card (GPU) to display information on the screen.
+    • Setting up basic communication with storage devices to access boot files.
+• This stage essentially lays the groundwork for the operating system to interact with the hardware
+  effectively.
+                                                 3. Booting
+
+After ensuring basic functionality and establishing communication channels, BIOS takes the final step in
+launching the operating system.
+This involves:
+    • The BIOS locates and loads the boot loader from the storage device into main memory, the boot
+      loader is responsible for loading the operating system.
+    • Loading the OS Kernel: Loading the operating system kernel from storage media (such as the hard disk)
+       into main memory.
+
+    • Device Initialization: The operating system initializes and configures device drivers for connected
+       hardware components.
+
+    • User Login/Interface: Once the operating system is fully loaded, the user is presented with a login screen
+       or graphical user interface.
+
+
+BIOS -> boot loader -> kernel
+

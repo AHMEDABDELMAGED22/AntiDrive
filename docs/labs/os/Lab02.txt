@@ -1,0 +1,151 @@
+                                                Operating Systems
+                                                Lab 02: Processes
+How this lab is organized
+ Part           Content                                                                       Goal
+ Part 1         Windows PowerShell commands and Task Manager                                  Observe resources
+ Part 2         Theory: Program vs. Process, PID, C# and the OS                               Understand the concepts
+ Part 3         Individual commands (Start, List/Find, Show info, Terminate)                  Learn each command
+ Part 4         Exercises                                                                     Practice
+
+Part 1: Windows PowerShell
+Activity 1: System information
+Execute the commands one after another in PowerShell:
+        1- Get-ComputerInfo | Select-Object WindowsProductName, OsArchitecture
+        2- Get-Process | Select-Object Name, Id, CPU, WorkingSet64
+
+Activity 2: Observing resource allocation in action
+ 1. Open Task Manager using Ctrl + Shift + Esc.
+ 2. In the Processes tab, sort by CPU and then by Memory.
+ 3. Open two simple applications and observe the change in CPU and Memory usage.
+ 4. In the Performance tab, monitor CPU, Memory, and Disk usage.
+ 5. In the Details tab, note the PID of one process (do not terminate system processes).
+Then compare with PowerShell Command : 2
+
+Part 2: Theory
+2.1 Program vs. Process
+A Program is a set of instructions stored on secondary storage. A Process is a program that is currently being executed.
+   notepad.exe (Program                                                                                  Process receives system
+      stored on disk)        →       User runs the program    →        OS creates a Process          →         resources
+
+A process requires resources such as CPU time, main memory, I/O resources, and other OS-managed resources. The
+Operating System is responsible for managing and allocating them.
+2.2 Process ID (PID)
+Every running process has a unique Process ID (PID) assigned by the OS. The PID allows the OS and system tools to
+identify a specific process.
+ Process                                PID (example)
+ chrome                                 5200
+ notepad                                15432
+
+ Practical Task: Run the Start example from Part 3, then open Task Manager > Details, find notepad.exe, and compare its
+ PID with the PID printed by your program.
+
+2.3 How a C# application talks to the OS
+C# provides the Process class in the System.Diagnostics namespace. Your program never controls the CPU directly; it
+only sends requests to the Operating System.
+
+Part 3: Individual Commands
+Each snippet below is short and can be pasted inside Main(). All of them need these lines at the top of the file:
+ using System;
+ using System.Diagnostics;
+
+Group A: Start a process
+ Process process = Process.Start("notepad.exe");                               Output
+ Console.WriteLine("Process Started");                                         Process Started
+ Console.WriteLine("Name: " + process.ProcessName);                            Name: notepad
+ Console.WriteLine("PID: " + process.Id);                                      PID: 15432
+
+        Dr. Ali A. Ahmed                                                                  Operating Systems | Lab 02 | Page 1
+The C# program asks the OS to start the application; the OS creates and manages the process. The PID differs on every
+computer.
+ Note (Windows 11): The new Notepad is a Store app, so the PID from Process.Start may not match Task Manager. Use
+ Process.GetProcessesByName("notepad") (Group B) to get the real PID, or practice with calc.exe.
+
+Also can Starting a program with arguments using ProcessStartInfo:
+ ProcessStartInfo info = new ProcessStartInfo
+ {
+     FileName = "notepad.exe",
+     Arguments = "C:\\Temp\\notes.txt",
+     UseShellExecute = true
+ };
+ Process process = Process.Start(info);
+
+Group B: List and find processes
+B1. List all running processes
+ Process[] processes = Process.GetProcesses();                                         Output
+ foreach (Process p in processes)                                                      PID: 1200 | Name: chrome
+ {                                                                                     PID: 2436 | Name: explorer
+     Console.WriteLine($"PID: {p.Id} | Name: {p.ProcessName}");                        PID: 15432 | Name: notepad
+ }                                                                                     ...
+
+ Important concept: This code does not create any process. It only asks the OS: "Give me information about the processes
+ that are currently running."
+
+Group C: Display process information
+Identity, memory, and CPU time are all read from the same Process object:
+ Process p = Process.GetCurrentProcess();                                     Output
+                                                                              Process: notepad
+ Console.WriteLine("Process: " + p.ProcessName);                              PID: 15432
+ Console.WriteLine("PID: " + p.Id);                                           Memory: 18.45 MB
+                                                                              CPU Time: 00:00:00.1250000
+ // WorkingSet64 = physical memory (bytes) in use now
+ double memoryMB = p.WorkingSet64 / (1024.0 * 1024.0);                        (values vary during
+ Console.WriteLine($"Memory: {memoryMB:F2} MB");                               execution)
+
+ // CPU time used by the process so far
+ Console.WriteLine("CPU Time: " + p.TotalProcessorTime);
+
+Group D: Terminate a process
+ Process process = Process.Start("notepad.exe");
+ Console.WriteLine("PID: " + process.Id);
+ Console.WriteLine("Press ENTER to terminate Notepad...");
+ Console.ReadLine();
+ process.Kill();                       // OS terminates the process
+ Console.WriteLine("Process terminated.");
+
+ Warning: Kill() ends a process immediately and unsaved data is lost. Never terminate system processes such as explorer
+ or svchost. Only terminate processes that you started yourself.
+
+
+
+Part 4: Lab Exercises
+                                                                              Expected output
+ Exercise 1: Create a process. Write a C# program that starts notepad.exe,    Process Started
+ then displays the process name and PID.                                      Name: notepad
+                                                                              PID: XXXXX
+
+                                                                              Expected output
+ Exercise 2: List all processes. Write a program that displays the PID and
+                                                                              1200 | chrome
+ name of every currently running process.                                     15432 | notepad
+
+
+
+
+     Dr. Ali A. Ahmed                                                                   Operating Systems | Lab 02 | Page 2
+Quick Reference
+ Task                  Command                                       What it does
+ Start a process       Process.Start("notepad.exe")                  Asks the OS to create a new process; returns a
+                                                                     Process object
+ List all processes    Process.GetProcesses()                        Returns an array of every running process
+ Find by name          Process.GetProcessesByName("notepad")         Returns all processes with that name (no .exe)
+ Find by PID           Process.GetProcessById(pid)                   Returns the single process with that PID
+ Current process       Process.GetCurrentProcess()                   Returns the process of your own C# program
+ Show info             .Id .ProcessName .WorkingSet64                Properties describing a process and its resources
+                       .TotalProcessorTime
+ Terminate             process.Kill()                                Asks the OS to terminate the process
+
+Useful extras (optional)
+ Command                                Purpose
+ Process.GetProcessById(pid)            Get one process directly from its PID
+ process.HasExited                      true if the process has already ended (check before Kill())
+ process.WaitForExit()                  Block the program until the process ends
+ process.StartTime                      Date and time the process started
+ process.Threads.Count                  Number of threads inside the process (useful for the Threads lab)
+ process.CloseMainWindow()              Politely asks the app to close (it may prompt to save), unlike Kill()
+ process.Kill(true)                     Terminates the process and all its child processes (.NET Core 3.0+)
+
+
+
+
+        Dr. Ali A. Ahmed                                                              Operating Systems | Lab 02 | Page 3
+

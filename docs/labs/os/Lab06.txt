@@ -1,0 +1,148 @@
+OPERATING SYSTEMS
+Lab 06: Synchronization - (Semaphore)
+How this lab is organized
+  Part             Content                                                         Goal
+  Part 1           Theory: semaphore, critical section, Wait and Signal            Understand concepts
+  Part 2           C# code groups: semaphore and threads                           Learn each step
+  Part 3           Counting Semaphore and Exercises                                Apply the concept
+
+Part 1: Theory
+1.1 What is a semaphore?
+A semaphore is a synchronization tool used to control access to shared resources. It coordinates
+threads or processes and helps prevent race conditions.
+1.2 The critical section
+The critical section is the part of a program that accesses shared data or resources. It must be
+protected when simultaneous access could cause incorrect results.
+1.3 Wait() and Signal()
+  Operation                  Meaning
+  Wait()                     Requests access. If no permit is available, the thread waits.
+  Signal()                   Releases a permit so another waiting thread may continue.
+
+1.4 Example: two threads share x
+Print1 displays x and increases it (x++). Print2 displays x and decreases it (x--). Both use Wait()
+before accessing x and Signal() after the update.
+
+  Thread                     Operation
+  Print1                     Display x, then x++
+  Print2                     Display x, then x--
+
+   Key idea: The semaphore coordinates access to the shared variable x.
+
+
+
+Dr. Ali A. Ahmed                                                             Operating Systems | Lab 06 | Page 1 of 4
+Part 2: Individual Commands
+The code is divided into small groups. Group A defines MySemaphore and creates the shared objects.
+Group A: Create the semaphore
+   using System;
+   using System.Threading;
+
+   class MySemaphore
+   {
+       int s = 1;
+
+         public void Wait()
+         {
+             while (s == 0)
+                 ;
+             s = 0;
+         }
+
+         public void Signal()
+         {
+             s = 1;
+         }
+   }
+
+   static MySemaphore s1 = new MySemaphore();
+   static int x = 0; // shared variable
+
+Note: Wait() waits while s is 0, then sets it to 0. Signal() sets s back to 1.
+Group B: Thread Print1
+   static void Print1()
+   {
+       for (int i = 0; i < 10; i++)
+       {
+           s1.Wait();
+           Console.WriteLine("x" + x + " " + Thread.CurrentThread.Name);
+           x++;
+           s1.Signal();
+           Thread.Sleep(1000);
+       }
+   }
+
+Note: Print1 enters the critical section, displays x, increases it, then releases the semaphore.
+
+
+
+Dr. Ali A. Ahmed                                                         Operating Systems | Lab 06 | Page 2 of 4
+Group C: Thread Print2
+   static void Print2()
+   {
+       for (int i = 0; i < 10; i++)
+       {
+           s1.Wait();
+           Console.WriteLine("x" + x + " " + Thread.CurrentThread.Name);
+           x--;
+           s1.Signal();
+           Thread.Sleep(1000);
+       }
+   }
+
+Note: Print2 follows the same steps as Print1, but decreases x instead of increasing it.
+Important: This simple class illustrates the semaphore idea. In real multithreaded C# code, shared s
+must be protected with a thread-safe mechanism.
+Group D: Create and start the threads
+   static void Main(string[] args)
+   {
+       Console.WriteLine("Main Thread Started");
+       Thread t1 = new Thread(Print1)
+       {
+           Name = "Thread Print1...",
+       };
+       Thread t2 = new Thread(Print2)
+       {
+           Name = "Thread Print2...",
+       };
+       t1.Start();
+       t2.Start();
+       Console.WriteLine("Main Thread ended");
+   }
+
+Note: Main creates two named threads and starts them using Start().
+Sample Output
+   Main Thread Started
+   Main Thread ended
+   x 0 -Thread Print1...
+   x 1 -Thread Print2...
+   x 0 -Thread Print1...
+
+Note: The output order and values may differ on each run because thread scheduling can change.
+
+
+Dr. Ali A. Ahmed                                                        Operating Systems | Lab 06 | Page 3 of 4
+Counting Semaphore
+A Counting Semaphore can have a non-negative integer value. It controls access to a resource that
+has multiple instances.
+Wait(S): Decreases S when a resource is available. If S is 0, the process waits. Signal(S): Increases
+S when a resource is released.
+
+
+  Example: 3 printers (initial S = 3)   Meaning
+  S = 3                                 Three printers are available.
+  S = 2                                 One printer is in use.
+  S = 0                                 All printers are busy; a new request waits.
+
+Part 3: Lab Exercises
+  Exercise 1: Change both threads so they increase x. What do you expect to happen?
+
+  Exercise 2: Move Thread.Sleep(1000) inside the critical section. What changes?
+
+  Exercise 3: Remove Signal() from Print1. What happens to the other thread?
+Remember: Wait() requests access to a resource, and Signal() releases it.
+
+
+
+
+Dr. Ali A. Ahmed                                                        Operating Systems | Lab 06 | Page 4 of 4
+
