@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const publicRoutes = ["/login", "/signup", "/reset-password", "/auth/callback"];
+const publicRoutes = ["/login", "/signup", "/reset-password", "/auth/callback", "/auth/confirm"];
 const authRoutes = ["/login", "/signup", "/reset-password"];
 
 export async function proxy(request: NextRequest) {

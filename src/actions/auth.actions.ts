@@ -153,7 +153,7 @@ export async function resetPassword(formData: FormData) {
   const origin = host ? `${protocol}://${host}` : (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000");
 
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${origin}/auth/callback?next=/update-password`,
+    redirectTo: `${origin}/auth/confirm?type=recovery&next=/update-password`,
   });
   if (error) return { error: error.message };
   return { success: "Check your email for a password reset link." };

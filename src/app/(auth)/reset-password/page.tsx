@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { resetPassword } from "@/actions/auth.actions";
@@ -20,9 +20,20 @@ function SubmitButton() {
   );
 }
 
+const LINK_MESSAGES: Record<string, string> = {
+  recovery_link_expired:
+    "That reset link has expired or was already used. Enter your email below and we'll send you a fresh one.",
+  auth_link_expired: "That link is no longer valid. Request a new one below.",
+};
+
 export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("error");
+    if (code && LINK_MESSAGES[code]) setError(LINK_MESSAGES[code]);
+  }, []);
 
   async function handleSubmit(formData: FormData) {
     setError(null);
