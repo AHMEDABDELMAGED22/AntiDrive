@@ -1,17 +1,34 @@
 import type { ReactNode } from "react";
+import { AlertTriangle, Brain, CheckCircle2, Lightbulb, PenLine, Target, XCircle, Puzzle } from "lucide-react";
 import { hasArabic, isolateLatin } from "@/components/bidi";
+
+type CalloutKind = "note" | "warn" | "tip" | "idea" | "problem" | "solution" | "exam";
 
 type Block =
   | { type: "h"; text: string }
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
-  | { type: "code"; code: string };
+  | { type: "code"; code: string }
+  | { type: "callout"; kind: CalloutKind; lines: string[] }
+  | { type: "def"; lines: string[] }
+  | { type: "example"; lines: string[] }
+  | { type: "table"; head: string[]; rows: string[][] };
 
 const BULLET = /^\s*[-*]\s+/;
 const NUMBERED = /^\s*\d+[.)]\s+/;
 const HEADING = /^#{2,3}\s+/;
 const FENCE = /^\s*```/;
+const CALLOUT = /^\s*>\s*\[!(note|warn|tip|idea|problem|solution|exam)\]\s*/i;
+const DEF_OPEN = /^\s*::def\s*$/i;
+const EXAMPLE_OPEN = /^\s*::example\s*$/i;
+const BLOCK_CLOSE = /^\s*::\s*$/;
+const TABLE_ROW = /^\s*\|(.+)\|\s*$/;
+
+function splitRow(line: string): string[] {
+  const inner = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  return inner.split("|").map((c) => c.trim());
+}
 
 function parseSummary(markdown: string): Block[] {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
@@ -33,6 +50,42 @@ function parseSummary(markdown: string): Block[] {
       }
       i += 1;
       blocks.push({ type: "code", code: code.join("\n") });
+      continue;
+    }
+    const callout = line.match(CALLOUT);
+    if (callout) {
+      const kind = callout[1].toLowerCase() as CalloutKind;
+      const first = line.replace(CALLOUT, "").trim();
+      const body: string[] = first ? [first] : [];
+      i += 1;
+      while (i < lines.length && /^\s*>/.test(lines[i])) {
+        body.push(lines[i].replace(/^\s*>\s?/, "").trim());
+        i += 1;
+      }
+      blocks.push({ type: "callout", kind, lines: body.filter((l) => l !== "") });
+      continue;
+    }
+    if (DEF_OPEN.test(line) || EXAMPLE_OPEN.test(line)) {
+      const isDef = DEF_OPEN.test(line);
+      const body: string[] = [];
+      i += 1;
+      while (i < lines.length && !BLOCK_CLOSE.test(lines[i])) {
+        body.push(lines[i]);
+        i += 1;
+      }
+      i += 1;
+      blocks.push(isDef ? { type: "def", lines: body } : { type: "example", lines: body });
+      continue;
+    }
+    if (TABLE_ROW.test(line)) {
+      const rows: string[][] = [];
+      while (i < lines.length && TABLE_ROW.test(lines[i])) {
+        const cells = splitRow(lines[i]);
+        if (!cells.every((c) => /^:?-{2,}:?$/.test(c))) rows.push(cells);
+        i += 1;
+      }
+      const [head, ...rest] = rows;
+      blocks.push({ type: "table", head: head ?? [], rows: rest });
       continue;
     }
     if (HEADING.test(line)) {
@@ -65,7 +118,11 @@ function parseSummary(markdown: string): Block[] {
       !HEADING.test(lines[i]) &&
       !BULLET.test(lines[i]) &&
       !NUMBERED.test(lines[i]) &&
-      !FENCE.test(lines[i])
+      !FENCE.test(lines[i]) &&
+      !CALLOUT.test(lines[i]) &&
+      !DEF_OPEN.test(lines[i]) &&
+      !EXAMPLE_OPEN.test(lines[i]) &&
+      !TABLE_ROW.test(lines[i])
     ) {
       paragraph.push(lines[i].trim());
       i += 1;
@@ -118,29 +175,133 @@ function Inline({ text }: { text: string }) {
   return <>{nodes}</>;
 }
 
-/** Renders the lesson explanation: headings, bullets, numbered points, code. */
+const CALLOUT_STYLE: Record<CalloutKind, { Icon: typeof Lightbulb; label: string; box: string; title: string }> = {
+  note: { Icon: Lightbulb, label: "ملاحظة", box: "border-sky-500/30 bg-sky-500/5", title: "text-sky-300" },
+  warn: { Icon: AlertTriangle, label: "خد بالك", box: "border-amber-500/30 bg-amber-500/5", title: "text-amber-300" },
+  tip: { Icon: Target, label: "نصيحة", box: "border-emerald-500/30 bg-emerald-500/5", title: "text-emerald-300" },
+  idea: { Icon: Brain, label: "الفكرة", box: "border-violet-500/30 bg-violet-500/5", title: "text-violet-300" },
+  problem: { Icon: XCircle, label: "المشكلة", box: "border-rose-500/30 bg-rose-500/5", title: "text-rose-300" },
+  solution: { Icon: CheckCircle2, label: "الحل", box: "border-emerald-500/30 bg-emerald-500/5", title: "text-emerald-300" },
+  exam: { Icon: PenLine, label: "بيجي في الامتحان", box: "border-fuchsia-500/30 bg-fuchsia-500/5", title: "text-fuchsia-300" },
+};
+
+function Prose({ lines, className = "" }: { lines: string[]; className?: string }) {
+  return (
+    <div className={`space-y-2 ${className}`}>
+      {lines.map((line, index) => {
+        if (line.trim() === "") return null;
+        if (FENCE.test(line)) return null;
+        if (BULLET.test(line) || NUMBERED.test(line)) {
+          const ordered = NUMBERED.test(line);
+          const text = line.replace(ordered ? NUMBERED : BULLET, "").trim();
+          return (
+            <div key={index} className="flex gap-2 text-[13px] leading-7 text-zinc-300">
+              <span className={`mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full ${ordered ? "bg-violet-400/80" : "bg-zinc-600"}`} />
+              <span className="min-w-0 flex-1" dir={hasArabic(text) ? "rtl" : "ltr"}>
+                <Inline text={text} />
+              </span>
+            </div>
+          );
+        }
+        return (
+          <p
+            key={index}
+            dir={hasArabic(line) ? "rtl" : "ltr"}
+            className="text-[13px] leading-7 text-zinc-300 sm:text-sm"
+          >
+            <Inline text={line.trim()} />
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Renders the lesson explanation: flowing prose, callouts, definition cards, tables, examples. */
 export function SummaryView({ markdown }: { markdown: string }) {
   const blocks = parseSummary(markdown);
+  let section = 0;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {blocks.map((block, index) => {
         if (block.type === "h") {
+          section += 1;
           return (
             <h3
               key={index}
               dir={hasArabic(block.text) ? "rtl" : "ltr"}
-              className="flex items-center gap-2 pt-1 text-[11px] font-semibold uppercase tracking-wide text-violet-300/90"
+              className="flex items-center gap-2.5 pt-2 text-sm font-bold text-white"
             >
-              <span className="h-1 w-1 rounded-full bg-violet-400" />
-              {hasArabic(block.text) ? isolateLatin(block.text) : block.text}
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-violet-500/15 text-[11px] font-semibold text-violet-300">
+                {section}
+              </span>
+              <span>{hasArabic(block.text) ? isolateLatin(block.text) : block.text}</span>
             </h3>
           );
         }
+        if (block.type === "def") {
+          return (
+            <div
+              key={index}
+              className="rounded-2xl border border-violet-500/30 bg-gradient-to-l from-violet-500/10 to-transparent p-4"
+            >
+              <Prose lines={block.lines} />
+            </div>
+          );
+        }
+        if (block.type === "example") {
+          return (
+            <div key={index} className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4">
+              <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold text-amber-300">
+                <Puzzle className="h-3.5 w-3.5" /> مثال محلول
+              </div>
+              <Prose lines={block.lines} />
+            </div>
+          );
+        }
+        if (block.type === "callout") {
+          const style = CALLOUT_STYLE[block.kind];
+          return (
+            <div key={index} className={`rounded-2xl border p-3.5 ${style.box}`}>
+              <div className={`mb-1 flex items-center gap-2 text-[11px] font-semibold ${style.title}`}>
+                <style.Icon className="h-3.5 w-3.5" /> {style.label}
+              </div>
+              <Prose lines={block.lines} />
+            </div>
+          );
+        }
+        if (block.type === "table") {
+          return (
+            <div key={index} className="overflow-x-auto rounded-2xl border border-zinc-800">
+              <table className="w-full min-w-[320px] text-right text-[12.5px]">
+                <thead className="bg-zinc-900/70">
+                  <tr>
+                    {block.head.map((cell, ci) => (
+                      <th key={ci} className="px-3 py-2 font-semibold text-zinc-200">
+                        <span dir="auto">{hasArabic(cell) ? isolateLatin(cell) : cell}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, ri) => (
+                    <tr key={ri} className="border-t border-zinc-800/70">
+                      {row.map((cell, ci) => (
+                        <td key={ci} className="px-3 py-2 text-zinc-300">
+                          <span dir="auto">
+                            <Inline text={cell} />
+                          </span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
         if (block.type === "code") {
-          // A block of real code stays LTR; a block that is mostly Arabic prose
-          // (a diagram or a pseudo-code sketch) is laid out RTL line by line so
-          // the Arabic reads correctly and the Latin runs keep their direction.
           if (hasArabic(block.code)) {
             return (
               <div
@@ -174,9 +335,7 @@ export function SummaryView({ markdown }: { markdown: string }) {
               {block.items.map((item, itemIndex) => (
                 <li key={itemIndex} className="flex gap-2 text-[13px] leading-6 text-zinc-300">
                   <span
-                    className={`mt-2 h-1 w-1 shrink-0 rounded-full ${
-                      ordered ? "bg-violet-400/70" : "bg-zinc-600"
-                    }`}
+                    className={`mt-2 h-1 w-1 shrink-0 rounded-full ${ordered ? "bg-violet-400/70" : "bg-zinc-600"}`}
                   />
                   <span className="min-w-0 flex-1">
                     <Inline text={item} />
