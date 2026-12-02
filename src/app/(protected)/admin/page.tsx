@@ -10,6 +10,7 @@ import { Users, FolderOpen, Activity, ExternalLink, GraduationCap, BarChart3 } f
 import { ToggleActiveButton } from "@/components/admin/toggle-active-button";
 import { DeleteUserButton } from "@/components/admin/delete-user-button";
 import { GradeCsvImport } from "@/components/admin/grade-import";
+import { PasswordReset } from "@/components/admin/password-reset";
 import { DeleteSubjectButton } from "@/components/admin/delete-subject-button";
 import { getAllSubjectsAction } from "@/actions/grade.actions";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -34,6 +35,7 @@ function formatAction(action: string) {
     "file.rename": "Renamed file", "file.move": "Moved file",
     "folder.create": "Created folder", "folder.delete": "Deleted folder",
     "folder.rename": "Renamed folder", "folder.move": "Moved folder",
+    "admin.password_reset": "Reset a student password",
   };
   return map[action] || action;
 }
@@ -115,13 +117,18 @@ export default async function AdminPage() {
       </div>
 
       {/* Tabs */}
-      <Tabs defaultValue="users" className="space-y-4">
+      <Tabs defaultValue="passwords" className="space-y-4">
         <TabsList className="bg-zinc-800/50 border border-zinc-700">
+          <TabsTrigger value="passwords" className="data-[state=active]:bg-zinc-700 data-[state=active]:text-white">Passwords</TabsTrigger>
           <TabsTrigger value="users" className="data-[state=active]:bg-zinc-700 data-[state=active]:text-white">Users</TabsTrigger>
           <TabsTrigger value="activity" className="data-[state=active]:bg-zinc-700 data-[state=active]:text-white">Activity Log</TabsTrigger>
           <TabsTrigger value="grades" className="data-[state=active]:bg-zinc-700 data-[state=active]:text-white">Grades</TabsTrigger>
           <TabsTrigger value="settings" className="data-[state=active]:bg-zinc-700 data-[state=active]:text-white">Settings</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="passwords">
+          <PasswordReset />
+        </TabsContent>
 
         <TabsContent value="users">
           <UsersTable users={users} storageUsage={storageUsage} allFiles={allFiles} />

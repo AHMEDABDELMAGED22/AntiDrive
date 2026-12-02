@@ -155,7 +155,30 @@ export async function resetPassword(formData: FormData) {
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${origin}/auth/confirm?type=recovery&next=/update-password`,
   });
-  if (error) return { error: error.message };
+  if (error) {
+    // Be honest when the mail service is down (e.g. the SMTP provider is paused):
+    // telling the student "check your email" would send them looking for a mail
+    // that was never sent.
+    const message = (error.message || "").toLowerCase();
+    const status = (error as { status?: number }).status;
+    const emailFailed =
+      status === 500 ||
+      message.includes("error sending") ||
+      message.includes("smtp") ||
+      message.includes("email") ||
+      message.includes("unexpected_failure") ||
+      message.includes("email_address_not_authorized");
+    if (emailFailed) {
+      return {
+        error:
+          "We could not send the reset email right now: our email service is unavailable. Ask your doctor or the site admin to reset your password for you, or try again later.",
+      };
+    }
+    if (message.includes("rate limit") || message.includes("too many")) {
+      return { error: "Too many reset requests. Please wait a few minutes and try again." };
+    }
+    return { error: error.message };
+  }
   return { success: "Check your email for a password reset link." };
 }
 
