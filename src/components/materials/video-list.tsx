@@ -82,6 +82,9 @@ export function VideoList({ videos, subjectLevel = false }: Props) {
                     </span>
                     {!isEmbeddable && <span>هيتفتح في تاب جديد</span>}
                   </span>
+                  {video.description && (
+                    <span className="mt-1 block text-[11px] leading-5 text-zinc-400">{video.description}</span>
+                  )}
                 </span>
                 {!isEmbeddable && <ExternalLink className="h-3.5 w-3.5 shrink-0 text-zinc-500" />}
               </button>

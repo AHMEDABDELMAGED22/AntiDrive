@@ -16,7 +16,7 @@ import {
   demoLessonQuiz,
   isDemoMode,
 } from "@/lib/demo";
-import type {
+import type { VideoKind,
   Lesson,
   LessonVideo,
   LessonQuiz,
@@ -179,8 +179,41 @@ export async function getLessonVideos(
     .order("sort_order", { ascending: true });
 
   const rows = (data ?? []) as LessonVideo[];
+
+  // Per-topic links: one specific video per topic, each with a one-line description.
+  const { data: links } = await supabase
+    .from("lesson_video_links")
+    .select("id, subject_id, lesson_id, title, description, url, provider, sort_order")
+    .eq("subject_id", subjectId)
+    .order("sort_order", { ascending: true });
+
+  const linked: LessonVideo[] = ((links ?? []) as {
+    id: string;
+    subject_id: string;
+    lesson_id: string;
+    title: string;
+    description: string | null;
+    url: string;
+    provider: string;
+    sort_order: number;
+  }[]).map((row) => ({
+    id: row.id,
+    subject_id: row.subject_id,
+    lesson_id: row.lesson_id,
+    title: row.title,
+    url: row.url,
+    provider: row.provider,
+    kind: "explain" as VideoKind,
+    source: "Batch-Knowledge-Base",
+    sort_order: row.sort_order,
+    description: row.description,
+  }));
+
   return {
-    lessonVideos: rows.filter((video) => video.lesson_id === lessonId),
+    lessonVideos: [
+      ...linked.filter((v) => v.lesson_id === lessonId),
+      ...rows.filter((v) => v.lesson_id === lessonId),
+    ],
     subjectVideos: rows.filter((video) => video.lesson_id === null),
   };
 }

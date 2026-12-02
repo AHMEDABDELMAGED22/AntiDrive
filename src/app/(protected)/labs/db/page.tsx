@@ -29,6 +29,14 @@ export default async function DbLabPage() {
         </p>
       </div>
 
+      <Link
+        href="/labs/db/exam"
+        className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200 hover:bg-emerald-500/15"
+      >
+        <span>امتحان SQL العملي — 20 درجة، والاستعلام بيتنفذ فعليًا</span>
+        <span>ابدأ ←</span>
+      </Link>
+
       <CodeLab
         exercises={DB_EXERCISES}
         note="التشيك على عناصر الاستعلام (الأعمدة والشرط والتجميع) مش تنفيذ على قاعدة حقيقية."

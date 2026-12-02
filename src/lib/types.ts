@@ -238,6 +238,7 @@ export interface LessonVideo {
   kind: VideoKind;
   source: string | null;
   sort_order: number;
+  description?: string | null;
 }
 
 export interface StudySubject extends GradeSubject {
