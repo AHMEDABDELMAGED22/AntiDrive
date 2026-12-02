@@ -138,6 +138,24 @@ export function SummaryView({ markdown }: { markdown: string }) {
           );
         }
         if (block.type === "code") {
+          // A block of real code stays LTR; a block that is mostly Arabic prose
+          // (a diagram or a pseudo-code sketch) is laid out RTL line by line so
+          // the Arabic reads correctly and the Latin runs keep their direction.
+          if (hasArabic(block.code)) {
+            return (
+              <div
+                key={index}
+                dir="rtl"
+                className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3 font-mono text-[11px] leading-6 text-zinc-200 sm:text-[12px]"
+              >
+                {block.code.split("\n").map((line, lineIndex) => (
+                  <div key={lineIndex} className="whitespace-pre-wrap">
+                    {line === "" ? "\u00a0" : isolateLatin(line)}
+                  </div>
+                ))}
+              </div>
+            );
+          }
           return (
             <pre
               key={index}
