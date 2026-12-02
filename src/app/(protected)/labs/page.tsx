@@ -22,7 +22,7 @@ const LABS = [
     title: "Web — محرر HTML/CSS/JS",
     body: "اكتب الصفحة وشوف النتيجة فورًا في معاينة، تمارين على نفس شكل اللاب.",
     icon: Code2,
-    ready: false,
+    ready: true,
     tag: "IT351",
   },
   {
