@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { LogOut, Settings, Menu, Shield, LayoutDashboard, FolderOpen, Users, GraduationCap, BrainCircuit, BarChart3, BookOpen, Library, FlaskConical } from "lucide-react";
+import { LogOut, Settings, Menu, Shield, LayoutDashboard, FolderOpen, Users, GraduationCap, BrainCircuit, BarChart3, BookOpen, Library, FlaskConical, PenLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface TopbarProps {
@@ -32,6 +32,8 @@ export function Topbar({ profile, workspaceId }: TopbarProps) {
     ? "Your Grades"
     : pathname.startsWith("/materials")
     ? "Study"
+    : pathname.startsWith("/written")
+    ? "Written Answers"
     : pathname.startsWith("/quiz/bank")
     ? "Question Bank"
     : pathname.startsWith("/quiz")
@@ -68,6 +70,7 @@ export function Topbar({ profile, workspaceId }: TopbarProps) {
                 { href: "/quiz", label: "AI Quiz", icon: BrainCircuit },
                 { href: "/quiz/bank", label: "Question Bank", icon: Library },
                 { href: "/labs", label: "Labs", icon: FlaskConical },
+                { href: "/written", label: "Written Answers", icon: PenLine },
                 ...(profile.role === "admin"
                   ? [
                       { href: "/admin", label: "Admin", icon: Users },

@@ -8,6 +8,7 @@ import {
   getLessons,
 } from "@/services/material.service";
 import { LessonView } from "@/components/materials/lesson-view";
+import { getLessonWrittenQuestions } from "@/services/written.service";
 
 export const metadata = {
   title: "Lesson | AntiDrive",
@@ -30,11 +31,12 @@ export default async function LessonPage({
 
   const { subject, lesson } = found;
 
-  const [materials, quiz, lessons, videos] = await Promise.all([
+  const [materials, quiz, lessons, videos, writtenQuestions] = await Promise.all([
     getLessonMaterials(lesson.id),
     getLessonQuiz(subject.id, lesson.id, lesson.number),
     getLessons(subject.id),
     getLessonVideos(subject.id, lesson.id),
+    getLessonWrittenQuestions(lesson.id),
   ]);
 
   const index = lessons.findIndex((item) => item.number === lesson.number);
@@ -53,6 +55,7 @@ export default async function LessonPage({
         subjectVideos={videos.subjectVideos}
         prevNumber={prevNumber}
         nextNumber={nextNumber}
+        writtenQuestions={writtenQuestions}
       />
     </div>
   );

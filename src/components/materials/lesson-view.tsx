@@ -10,6 +10,7 @@ import {
   FlaskConical,
   HelpCircle,
   PlayCircle,
+  PenLine,
   Sparkles,
   Target,
 } from "lucide-react";
@@ -19,6 +20,7 @@ import { BidiText } from "@/components/bidi";
 import { VideoList } from "@/components/materials/video-list";
 import { QuizBankPlayer } from "@/components/quiz/quiz-bank-player";
 import type { Lesson, LessonQuiz, LessonVideo, Material } from "@/lib/types";
+import type { LessonWrittenQuestion } from "@/lib/written-types";
 
 interface Props {
   subjectSlug: string;
@@ -30,6 +32,7 @@ interface Props {
   subjectVideos: LessonVideo[];
   prevNumber: number | null;
   nextNumber: number | null;
+  writtenQuestions?: LessonWrittenQuestion[];
 }
 
 /** Where the practical side of a subject lives, so a lesson can hand the student over to it. */
@@ -88,6 +91,7 @@ export function LessonView({
   subjectVideos,
   prevNumber,
   nextNumber,
+  writtenQuestions,
 }: Props) {
   const [selfTestOpen, setSelfTestOpen] = useState(false);
   const questionCount = quiz?.question_count ?? 0;
@@ -223,6 +227,50 @@ export function LessonView({
                 <QuizBankPlayer questions={quiz.questions} mode="test" />
               </div>
             )}
+          </div>
+        </section>
+      )}
+
+      {writtenQuestions && writtenQuestions.length > 0 && (
+        <section id="lesson-written" className="scroll-mt-20 space-y-2">
+          <SectionTitle icon={PenLine} count={writtenQuestions.length}>
+            أسئلة مقالية من الامتحانات
+          </SectionTitle>
+          <div className="space-y-2">
+            {writtenQuestions.map((item) => (
+              <Link
+                key={item.id}
+                href={`/written/${item.paper_id}#q-${item.id}`}
+                className="flex items-start justify-between gap-3 rounded-2xl border border-sky-500/25 bg-sky-500/5 p-3.5 transition-colors hover:border-sky-400/50"
+              >
+                <span className="min-w-0">
+                  <span className="mb-1 flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-md border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 text-[10px] text-zinc-300">
+                      {item.paper_label}
+                    </span>
+                    {item.number && (
+                      <span className="rounded-md border border-zinc-700 bg-zinc-950 px-1.5 py-0.5 text-[10px] text-zinc-300">
+                        {item.number}
+                      </span>
+                    )}
+                    {item.marks !== null && (
+                      <span className="rounded-md border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-200">
+                        {item.marks} درجة
+                      </span>
+                    )}
+                    {item.answered && (
+                      <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] text-emerald-200">
+                        جاوبت
+                      </span>
+                    )}
+                  </span>
+                  <span className="block text-[13px] leading-6 text-zinc-200" dir="auto">
+                    {item.prompt}
+                  </span>
+                </span>
+                <ArrowLeft className="mt-1 h-4 w-4 shrink-0 text-sky-300" />
+              </Link>
+            ))}
           </div>
         </section>
       )}
