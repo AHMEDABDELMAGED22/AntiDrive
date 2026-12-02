@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, FileText, HelpCircle, PlayCircle } from "lucide-react";
 import type { LessonWithStats } from "@/lib/types";
+import { BidiText } from "@/components/bidi";
 
 interface Props {
   subjectSlug: string;
@@ -29,9 +30,11 @@ export function LessonGrid({ subjectSlug, lessons }: Props) {
               <span className="text-[10px] font-mono text-violet-400">L{lesson.code ?? lesson.number}</span>
               <ArrowLeft className="h-3 w-3 text-zinc-600 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:text-zinc-400" />
             </div>
-            <h3 className="mt-1 text-[13px] font-medium leading-5 text-zinc-100 line-clamp-2" dir="auto">
-              {lesson.title}
-            </h3>
+            <BidiText
+              as="h3"
+              text={lesson.title}
+              className="mt-1 text-[13px] font-medium leading-5 text-zinc-100 line-clamp-2"
+            />
           </div>
 
           <div className="mt-2 flex items-center gap-2.5 overflow-hidden text-[10.5px] text-zinc-500">

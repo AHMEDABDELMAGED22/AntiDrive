@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, FileCheck, GraduationCap } from "lucide-react";
+import { ArrowRight, FileCheck, GraduationCap, PlayCircle } from "lucide-react";
 import { requireAuthWithProfile } from "@/services/auth.service";
 import {
   getLessons,
   getSubjectBySlug,
   getSubjectMaterials,
   getSubjectQuestionStats,
+  getSubjectVideos,
 } from "@/services/material.service";
 import { LessonGrid } from "@/components/materials/lesson-grid";
 import { MaterialsList } from "@/components/materials/materials-list";
+import { VideoList } from "@/components/materials/video-list";
+import { BidiText } from "@/components/bidi";
 
 export const metadata = {
   title: "Subject | AntiDrive",
@@ -27,10 +30,11 @@ export default async function SubjectMaterialsPage({
   const subject = await getSubjectBySlug(slug);
   if (!subject) notFound();
 
-  const [lessons, subjectMaterials, stats] = await Promise.all([
+  const [lessons, subjectMaterials, stats, videos] = await Promise.all([
     getLessons(subject.id),
     getSubjectMaterials(subject.id),
     getSubjectQuestionStats(subject.id),
+    getSubjectVideos(subject.id),
   ]);
 
   return (
@@ -42,9 +46,7 @@ export default async function SubjectMaterialsPage({
         >
           <ArrowRight className="h-3.5 w-3.5" /> كل المواد
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-white" dir="auto">
-          {subject.name}
-        </h1>
+        <BidiText as="h1" text={subject.name} className="mt-2 text-2xl font-bold text-white" />
         <p className="text-zinc-400 text-sm mt-1">
           {lessons.length} درس · {stats.total} سؤال في البنك ({stats.mcq} اختياري وصح/غلط{stats.code ? ` + ${stats.code} كود` : ""}{stats.essay ? ` + ${stats.essay} علّل` : ""})
         </p>
@@ -72,6 +74,18 @@ export default async function SubjectMaterialsPage({
         <h2 className="text-sm font-semibold text-zinc-300">الدروس</h2>
         <LessonGrid subjectSlug={slug} lessons={lessons} />
       </section>
+
+      {videos.length > 0 && (
+        <section className="space-y-3">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-zinc-300">
+            <PlayCircle className="h-4 w-4 text-zinc-500" />
+            فيديوهات المادة
+          </h2>
+          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-3 sm:p-4">
+            <VideoList videos={videos} subjectLevel />
+          </div>
+        </section>
+      )}
 
       {subjectMaterials.length > 0 && (
         <section className="space-y-3">

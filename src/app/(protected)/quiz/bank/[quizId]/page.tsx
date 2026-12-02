@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import { requireAuthWithProfile } from "@/services/auth.service";
 import { getQuizBank } from "@/services/material.service";
 import { QuizBankPlayer } from "@/components/quiz/quiz-bank-player";
+import { BidiText } from "@/components/bidi";
 
 export const metadata = {
   title: "Quiz bank | AntiDrive",
@@ -27,9 +28,7 @@ export default async function QuizBankDetailPage({
         <Link href="/quiz/bank" className="inline-flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-300">
           <ArrowRight className="h-3.5 w-3.5" /> بنك الأسئلة
         </Link>
-        <h1 className="mt-2 text-xl font-bold text-white" dir="auto">
-          {quiz.title}
-        </h1>
+        <BidiText as="h1" text={quiz.title} className="mt-2 text-xl font-bold text-white" />
         {quiz.attribution && (
           <p className="mt-2 text-xs text-zinc-500" dir="rtl">
             {quiz.attribution}

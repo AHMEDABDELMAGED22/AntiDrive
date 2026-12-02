@@ -226,6 +226,20 @@ export interface Material {
   updated_at: string;
 }
 
+export type VideoKind = "explain" | "lecture" | "practice";
+
+export interface LessonVideo {
+  id: string;
+  subject_id: string;
+  lesson_id: string | null;
+  title: string;
+  url: string;
+  provider: string;
+  kind: VideoKind;
+  source: string | null;
+  sort_order: number;
+}
+
 export interface StudySubject extends GradeSubject {
   lesson_count: number;
   file_count: number;

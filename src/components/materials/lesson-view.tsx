@@ -12,8 +12,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import { MaterialsList } from "@/components/materials/materials-list";
+import { SummaryView } from "@/components/materials/summary-view";
+import { BidiText } from "@/components/bidi";
+import { VideoList } from "@/components/materials/video-list";
 import { QuizBankPlayer } from "@/components/quiz/quiz-bank-player";
-import type { Lesson, LessonQuiz, Material } from "@/lib/types";
+import type { Lesson, LessonQuiz, LessonVideo, Material } from "@/lib/types";
 
 interface Props {
   subjectSlug: string;
@@ -21,13 +24,10 @@ interface Props {
   lesson: Lesson;
   materials: Material[];
   quiz: LessonQuiz | null;
+  lessonVideos: LessonVideo[];
+  subjectVideos: LessonVideo[];
   prevNumber: number | null;
   nextNumber: number | null;
-}
-
-function youtubeEmbed(url: string): string | null {
-  const match = url.match(/(?:youtu\.be\/|v=)([\w-]{6,})/);
-  return match ? `https://www.youtube.com/embed/${match[1]}` : null;
 }
 
 function SectionTitle({
@@ -58,6 +58,8 @@ export function LessonView({
   lesson,
   materials,
   quiz,
+  lessonVideos,
+  subjectVideos,
   prevNumber,
   nextNumber,
 }: Props) {
@@ -77,9 +79,11 @@ export function LessonView({
           <span className="mt-0.5 rounded-md border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[11px] font-mono text-violet-300">
             L{lesson.code ?? lesson.number}
           </span>
-          <h1 className="min-w-0 break-words text-lg font-bold leading-7 text-white sm:text-xl" dir="auto">
-            {lesson.title}
-          </h1>
+          <BidiText
+            as="h1"
+            text={lesson.title}
+            className="min-w-0 break-words text-lg font-bold leading-7 text-white sm:text-xl"
+          />
         </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
           <span>{materials.length} ملف</span>
@@ -100,13 +104,7 @@ export function LessonView({
         <section className="space-y-2">
           <SectionTitle icon={Sparkles}>الشرح</SectionTitle>
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4">
-            <div className="space-y-3 text-[13px] leading-7 text-zinc-300 sm:text-sm" dir="auto">
-              {lesson.summary_md.split(/\n{2,}/).map((paragraph, index) => (
-                <p key={index} className="whitespace-pre-wrap">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
+            <SummaryView markdown={lesson.summary_md} />
           </div>
         </section>
       )}
@@ -181,29 +179,18 @@ export function LessonView({
         </div>
       </section>
 
-      {lesson.video_url && (
+      {(lessonVideos.length > 0 || subjectVideos.length > 0) && (
         <section className="space-y-2">
           <SectionTitle icon={PlayCircle}>فيديو</SectionTitle>
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-3 sm:p-4">
-            {youtubeEmbed(lesson.video_url) ? (
-              <div className="aspect-video w-full overflow-hidden rounded-xl border border-zinc-800">
-                <iframe
-                  src={youtubeEmbed(lesson.video_url) as string}
-                  title={lesson.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="h-full w-full"
-                />
+            {lessonVideos.length > 0 && <VideoList videos={lessonVideos} />}
+            {subjectVideos.length > 0 && (
+              <div className={lessonVideos.length > 0 ? "mt-4 border-t border-zinc-800 pt-3" : ""}>
+                {lessonVideos.length > 0 && (
+                  <p className="mb-2 text-[11px] text-zinc-500">فيديوهات على مستوى المادة</p>
+                )}
+                <VideoList videos={subjectVideos} subjectLevel />
               </div>
-            ) : (
-              <a
-                href={lesson.video_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm text-violet-300 hover:text-violet-200"
-              >
-                <PlayCircle className="h-4 w-4" /> افتح الفيديو
-              </a>
             )}
           </div>
         </section>

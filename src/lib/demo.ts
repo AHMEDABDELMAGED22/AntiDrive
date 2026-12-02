@@ -2,6 +2,7 @@ import type {
   GradeSubject,
   Lesson,
   LessonQuiz,
+  LessonVideo,
   LessonWithStats,
   Material,
   MaterialKind,
@@ -11,6 +12,7 @@ import type {
   StudySubject,
 } from "@/lib/types";
 import { DEMO_QUESTION_ROWS } from "@/lib/demo-data";
+import { KOTLIN_SUMMARIES } from "@/lib/demo-summaries";
 
 /** Local preview mode — set NEXT_PUBLIC_DEMO_DATA=1 to render with sample content. */
 export function isDemoMode(): boolean {
@@ -102,23 +104,62 @@ export const DEMO_SUBJECTS_BARE: GradeSubject[] = DEMO_SUBJECTS.map(({ id, slug,
   name,
 }));
 
-export const DEMO_LESSONS: LessonWithStats[] = DEMO_LESSON_DEFS.map((def) => ({
+const DEMO_OS_L1_SUMMARY = "نظام التشغيل (OS) برنامج وسيط بين المستخدم والهاردوير، ووظيفته إنه يخلّي الكمبيوتر سهل الاستخدام، ويشغّل برامج المستخدم، ويوزّع الموارد (CPU، الذاكرة، أجهزة الإدخال والإخراج) بكفاءة وعدل. الـ Kernel هو قلب النظام: بيتحمّل أول حاجة لما الجهاز يشتغل، ويفضل في الـ RAM طول الوقت، وبيتحكم في الـ CPU والذاكرة والوصول للأجهزة. غير الـ Kernel فيه system programs وapplication programs، فالمتصفح مش جزء من الـ Kernel.\n\nالجهاز بيتكلم مع الأطراف عن طريق device controller (شريحة على الجهاز بيدير شغله وله buffer) وdevice driver (سوفتوير بيترجم بين الـ OS والكونترولر). الـ Interrupt إشارة للـ CPU معناها «سيب اللي في إيدك واهتم بالأمر ده»: نوع hardware من جهاز خلّص شغل، ونوع software اسمه trap بسبب خطأ (قسمة على صفر أو وصول غلط للذاكرة) أو system call. الـ Interrupt Vector جدول عناوين الخدمات فالـ CPU بيروح للعنوان على طول.\n\nالتخزين هرمي: الأسرع أصغر وأغلى، وكل ما تنزل السعة تكبر والسرعة تقل. والـ DMA بينقل بلوكات كبيرة بين الجهاز والذاكرة من غير تدخّل الـ CPU، فيبقى فيه interrupt واحد في الآخر بدل واحد لكل بايت. وأول ما الجهاز يشتغل الـ RAM فاضية، فالـ bootstrap المحفوظ في ROM هو اللي يبدأ التشغيل.";
+
+export const DEMO_VIDEOS: LessonVideo[] = [
+  {
+    id: "demo-video-os-1",
+    subject_id: OS_ID,
+    lesson_id: "demo-lesson-os-1",
+    title: "بلاي ليست شرح Operating Systems (IT303)",
+    url: "https://youtube.com/playlist?list=PLxIvc-MGOs6ib0oK1z9C46DeKd9rRcSMY",
+    provider: "youtube",
+    kind: "lecture",
+    source: "ريبو الدفعة — Batch Knowledge Base",
+    sort_order: 1,
+  },
+];
+
+const DEMO_OS_LESSONS: LessonWithStats[] = DEMO_LESSON_DEFS.map((def) => ({
   id: `demo-lesson-os-${def.number}`,
   subject_id: OS_ID,
   number: def.number,
   code: def.code,
   title: def.title,
-  summary_md:
-    def.number === 1
-      ? "الدرس ده بيغطي فكرة الـ OS كوسيط، مكونات الكمبيوتر، والـ interrupts وأنواعها.\n\nأهم نقطة: الفرق بين الـ user mode والـ kernel mode، وإن كل trap أو interrupt بيحوّل التحكم للـ kernel."
-      : null,
-  video_url: def.number === 1 ? "https://www.youtube.com/watch?v=dQw4w9WgXcQ" : null,
+  summary_md: def.number === 1 ? DEMO_OS_L1_SUMMARY : null,
+  video_url: null,
   sort_order: def.number,
   created_at: "2026-12-02T00:00:00.000Z",
   updated_at: "2026-12-02T00:00:00.000Z",
   file_count: def.files,
   question_count: DEMO_QUESTION_ROWS_ACTIVE.filter((row) => row.lesson === def.number).length,
 }));
+
+const DEMO_KOTLIN_LESSON_DEFS: { number: number; title: string }[] = [
+  { number: 1, title: "Introduction — Data Types and If Statement" },
+  { number: 2, title: "Arrays" },
+  { number: 3, title: "Functions" },
+  { number: 4, title: "Controlling Program Flow" },
+  { number: 5, title: "Exception Handling" },
+  { number: 6, title: "Collections and Arrays" },
+];
+
+const DEMO_KOTLIN_LESSONS: LessonWithStats[] = DEMO_KOTLIN_LESSON_DEFS.map((def) => ({
+  id: `demo-lesson-kotlin-${def.number}`,
+  subject_id: KOTLIN_ID,
+  number: def.number,
+  code: null,
+  title: def.title,
+  summary_md: KOTLIN_SUMMARIES[def.number] ?? null,
+  video_url: null,
+  sort_order: def.number,
+  created_at: "2026-12-02T00:00:00.000Z",
+  updated_at: "2026-12-02T00:00:00.000Z",
+  file_count: 0,
+  question_count: 0,
+}));
+
+export const DEMO_LESSONS: LessonWithStats[] = [...DEMO_OS_LESSONS, ...DEMO_KOTLIN_LESSONS];
 
 function material(input: {
   id: string;

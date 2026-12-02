@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { MATERIALS_BUCKET } from "@/lib/constants";
 import {
   DEMO_LESSONS,
+  DEMO_VIDEOS,
   DEMO_MATERIALS,
   DEMO_QUESTIONS,
   DEMO_ALL_QUIZ_BANKS,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/demo";
 import type {
   Lesson,
+  LessonVideo,
   LessonQuiz,
   LessonWithStats,
   Material,
@@ -153,6 +155,48 @@ export async function getLessons(subjectId: string): Promise<LessonWithStats[]> 
     file_count: filesByLesson.get(lesson.id) ?? 0,
     question_count: questionsByLesson.get(lesson.id) ?? 0,
   }));
+}
+
+/* ---------- Videos ---------- */
+
+/** Lesson videos plus the subject-level ones (lesson_id NULL) as fallback. */
+export async function getLessonVideos(
+  subjectId: string,
+  lessonId: string
+): Promise<{ lessonVideos: LessonVideo[]; subjectVideos: LessonVideo[] }> {
+  if (isDemoMode()) {
+    return {
+      lessonVideos: DEMO_VIDEOS.filter((video) => video.lesson_id === lessonId),
+      subjectVideos: DEMO_VIDEOS.filter((video) => video.lesson_id === null),
+    };
+  }
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("lesson_videos")
+    .select("id, subject_id, lesson_id, title, url, provider, kind, source, sort_order")
+    .eq("subject_id", subjectId)
+    .order("sort_order", { ascending: true });
+
+  const rows = (data ?? []) as LessonVideo[];
+  return {
+    lessonVideos: rows.filter((video) => video.lesson_id === lessonId),
+    subjectVideos: rows.filter((video) => video.lesson_id === null),
+  };
+}
+
+export async function getSubjectVideos(subjectId: string): Promise<LessonVideo[]> {
+  if (isDemoMode()) return DEMO_VIDEOS.filter((video) => video.lesson_id === null);
+
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("lesson_videos")
+    .select("id, subject_id, lesson_id, title, url, provider, kind, source, sort_order")
+    .eq("subject_id", subjectId)
+    .is("lesson_id", null)
+    .order("sort_order", { ascending: true });
+
+  return (data ?? []) as LessonVideo[];
 }
 
 /** Lesson + its subject in one round trip (lesson pages need both). */

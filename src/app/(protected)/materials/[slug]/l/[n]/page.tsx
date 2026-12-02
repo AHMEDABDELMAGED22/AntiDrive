@@ -3,6 +3,7 @@ import { requireAuthWithProfile } from "@/services/auth.service";
 import {
   getLessonMaterials,
   getLessonQuiz,
+  getLessonVideos,
   getLessonWithSubject,
   getLessons,
 } from "@/services/material.service";
@@ -29,10 +30,11 @@ export default async function LessonPage({
 
   const { subject, lesson } = found;
 
-  const [materials, quiz, lessons] = await Promise.all([
+  const [materials, quiz, lessons, videos] = await Promise.all([
     getLessonMaterials(lesson.id),
     getLessonQuiz(subject.id, lesson.id, lesson.number),
     getLessons(subject.id),
+    getLessonVideos(subject.id, lesson.id),
   ]);
 
   const index = lessons.findIndex((item) => item.number === lesson.number);
@@ -47,6 +49,8 @@ export default async function LessonPage({
         lesson={lesson}
         materials={materials}
         quiz={quiz}
+        lessonVideos={videos.lessonVideos}
+        subjectVideos={videos.subjectVideos}
         prevNumber={prevNumber}
         nextNumber={nextNumber}
       />
