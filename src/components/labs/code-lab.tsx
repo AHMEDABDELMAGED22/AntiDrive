@@ -9,7 +9,7 @@ export function CodeLab({ exercises, note }: { exercises: LabExercise[]; note: s
   const [ex, setEx] = useState(exercises[0]);
   const [code, setCode] = useState(exercises[0].starter);
   const [checked, setChecked] = useState<Record<string, boolean> | null>(null);
-  const [sqlError, setSqlError] = useState<string | null>(null);
+  const [sqlError, setSqlError] = useState<{ text: string; kind: "run" | "result" } | null>(null);
   const [showModel, setShowModel] = useState(false);
 
   const pick = (e: LabExercise) => {
@@ -30,17 +30,51 @@ export function CodeLab({ exercises, note }: { exercises: LabExercise[]; note: s
         const mod = await import("sql.js");
         const init = (mod.default ?? mod) as unknown as (cfg: {
           locateFile: (f: string) => string;
-        }) => Promise<{ Database: new () => { run: (sql: string) => void; close: () => void } }>;
+        }) => Promise<{
+          Database: new () => {
+            run: (sql: string) => void;
+            exec: (sql: string) => { values: unknown[][] }[];
+            close: () => void;
+          };
+        }>;
         const SQL = await init({ locateFile: (f: string) => `/${f}` });
-        const db = new SQL.Database();
-        db.run(LAB_SEED_SQL);
-        const cleaned = code.replace(/\bCOMMIT\b/gi, " ").trim();
-        if (cleaned === "") throw new Error("اكتب استعلام الأول.");
-        db.run(cleaned);
-        db.close();
+
+        const runSql = (sql: string) => {
+          const db = new SQL.Database();
+          db.run(LAB_SEED_SQL);
+          const cleaned = sql.replace(/\bCOMMIT\b/gi, " ").trim();
+          if (cleaned === "") {
+            db.close();
+            throw new Error("اكتب استعلام الأول.");
+          }
+          const out = db.exec(cleaned);
+          db.close();
+          const rows = out.length ? out[out.length - 1].values : [];
+          return rows
+            .map((row) => row.map((cell) => (cell === null ? "null" : String(cell))).join("|"))
+            .sort();
+        };
+
+        const mine = runSql(code);
+        // The model answer defines what a correct result looks like. When both queries return
+        // rows they must match, so a query that runs but answers a different question fails.
+        let model: string[] | null = null;
+        try {
+          model = runSql(ex.model);
+        } catch {
+          model = null;
+        }
+        if (model && model.length > 0 && mine.join("\n") !== model.join("\n")) {
+          setChecked({});
+          setSqlError({
+            kind: "result",
+            text: `النتيجة مختلفة عن المطلوب — نتيجتك ${mine.length} صف، والمطلوب ${model.length} صف.`,
+          });
+          return;
+        }
       } catch (err) {
         setChecked({});
-        setSqlError((err as Error).message);
+        setSqlError({ kind: "run", text: (err as Error).message });
         return;
       }
     }
@@ -112,9 +146,12 @@ export function CodeLab({ exercises, note }: { exercises: LabExercise[]; note: s
 
       {sqlError && (
         <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-3 text-xs leading-6 text-rose-200">
-          الاستعلام مش بيتنفّذ: <span className="font-mono" dir="ltr">{sqlError}</span>
+          {sqlError.kind === "run" ? "الاستعلام مش بيتنفّذ: " : "الاستعلام شغال بس "}
+          <span className="font-mono" dir="ltr">{sqlError.text}</span>
           <div className="mt-1 text-rose-300/80">
-            مفيش أي بند بيتحسب لحد ما الـSQL يبقى صالح — التصحيح بيشتغل الاستعلام فعلًا مش بس بيدوّر على كلمات.
+            {sqlError.kind === "run"
+              ? "مفيش أي بند بيتحسب لحد ما الـSQL يبقى صالح — التصحيح بيشتغل الاستعلام فعلًا مش بس بيدوّر على كلمات."
+              : "الاستعلام بيتنفّذ عادي، بس بيرجّع نتيجة غير اللي المطلوب. راجع الشرط والترتيب والأعمدة."}
           </div>
         </div>
       )}

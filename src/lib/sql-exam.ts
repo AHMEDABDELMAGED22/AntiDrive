@@ -173,16 +173,21 @@ export const QUERY_TASKS: ExamTask[] = [
 
 /** Oracle-flavoured types the students learn, mapped to SQLite. */
 export function toSqlite(sql: string): string {
-  return sql
-    .replace(/\bVARCHAR2?\s*\(\s*\d+\s*\)/gi, "TEXT")
-    .replace(/\bNVARCHAR2?\s*\(\s*\d+\s*\)/gi, "TEXT")
-    .replace(/\bVARCHAR2?\b/gi, "TEXT")
-    .replace(/\bNUMBER\s*\(\s*\d+\s*,\s*\d+\s*\)/gi, "REAL")
-    .replace(/\bNUMBER\s*\(\s*\d+\s*\)/gi, "INTEGER")
-    .replace(/\bNUMBER\b/gi, "REAL")
-    .replace(/\bDATE\b/gi, "TEXT")
-    .replace(/\bSYSDATE\b/gi, "CURRENT_DATE")
-    .replace(/\bFROM\s+dual\b/gi, "");
+  return (
+    sql
+      // VARCHAR2(30), VARCHAR2(30 CHAR), VARCHAR(30 BYTE)
+      .replace(/\bN?VARCHAR2?\s*\(\s*\d+\s*(?:CHAR|BYTE)?\s*\)/gi, "TEXT")
+      .replace(/\bN?VARCHAR2?\b/gi, "TEXT")
+      // NUMBER(8,2), NUMBER(10), NUMBER(*,2), NUMBER
+      .replace(/\bNUMBER\s*\(\s*(?:\d+|\*)\s*(?:,\s*\d+\s*)?\)/gi, (match) =>
+        /,\s*\d+\s*\)/.test(match) ? "REAL" : "INTEGER",
+      )
+      .replace(/\bNUMBER\b/gi, "REAL")
+      .replace(/\b(?:INTEGER|INT|SMALLINT|BIGINT)\b/gi, "INTEGER")
+      .replace(/\bDATE\b/gi, "TEXT")
+      .replace(/\bSYSDATE\b/gi, "CURRENT_DATE")
+      .replace(/\bFROM\s+dual\b/gi, "")
+  );
 }
 
 export type Row = (string | number | null)[];
