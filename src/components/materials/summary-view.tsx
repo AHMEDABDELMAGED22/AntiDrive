@@ -223,7 +223,7 @@ export function SummaryView({ markdown }: { markdown: string }) {
   let section = 0;
 
   return (
-    <div className="space-y-4">
+    <div dir="rtl" className="space-y-4 text-right">
       {blocks.map((block, index) => {
         if (block.type === "h") {
           section += 1;
@@ -273,31 +273,61 @@ export function SummaryView({ markdown }: { markdown: string }) {
         }
         if (block.type === "table") {
           return (
-            <div key={index} className="overflow-x-auto rounded-2xl border border-zinc-800">
-              <table className="w-full min-w-[320px] text-right text-[12.5px]">
-                <thead className="bg-zinc-900/70">
-                  <tr>
-                    {block.head.map((cell, ci) => (
-                      <th key={ci} className="px-3 py-2 font-semibold text-zinc-200">
-                        <span dir="auto">{hasArabic(cell) ? isolateLatin(cell) : cell}</span>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {block.rows.map((row, ri) => (
-                    <tr key={ri} className="border-t border-zinc-800/70">
-                      {row.map((cell, ci) => (
-                        <td key={ci} className="px-3 py-2 text-zinc-300">
-                          <span dir="auto">
+            <div key={index}>
+              {/* Mobile: every row becomes a card with "header: value" lines */}
+              <div dir="rtl" className="space-y-2 sm:hidden">
+                {block.rows.map((row, ri) => (
+                  <div key={ri} className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-3">
+                    {row[0] && (
+                      <div className="mb-1.5 text-[13px] font-semibold text-white" dir="auto">
+                        <Inline text={row[0]} />
+                      </div>
+                    )}
+                    <div className="space-y-1">
+                      {row.slice(1).map((cell, ci) => (
+                        <div key={ci} className="text-[12.5px] leading-6">
+                          {block.head[ci + 1] && (
+                            <div className="font-medium text-zinc-500" dir="auto">
+                              {block.head[ci + 1]}
+                            </div>
+                          )}
+                          <div className="text-zinc-300" dir="auto">
                             <Inline text={cell} />
-                          </span>
-                        </td>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop: a normal table that wraps instead of overflowing */}
+              <div dir="rtl" className="hidden overflow-x-auto rounded-2xl border border-zinc-800 sm:block">
+                <table className="w-full table-fixed text-right text-[12.5px]" dir="rtl">
+                  <thead className="bg-zinc-900/70">
+                    <tr>
+                      {block.head.map((cell, ci) => (
+                        <th key={ci} className="px-3 py-2 align-top font-semibold text-zinc-200" dir="auto">
+                          <span>{hasArabic(cell) ? isolateLatin(cell) : cell}</span>
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {block.rows.map((row, ri) => (
+                      <tr key={ri} className="border-t border-zinc-800/70">
+                        {row.map((cell, ci) => (
+                          <td key={ci} className="px-3 py-2 align-top text-zinc-300" dir="auto">
+                            <span className="block break-words">
+                              <Inline text={cell} />
+                            </span>
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           );
         }
