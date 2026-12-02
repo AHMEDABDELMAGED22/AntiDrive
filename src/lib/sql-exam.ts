@@ -41,6 +41,43 @@ insert into employees values
   (109,'Daniel','Faviet',9000,10);
 `;
 
+
+/** Seed used by the DB lab exercises: the employees/departments tables as taught in the section. */
+export const LAB_SEED_SQL = `
+create table departments (
+  department_id integer primary key,
+  department_name text not null,
+  manager_id integer,
+  location_id integer
+);
+insert into departments values
+  (10,'Administration',200,1700),
+  (20,'Marketing',201,1800),
+  (50,'Shipping',124,1500),
+  (80,'Sales',149,2500);
+
+create table employees (
+  employee_id integer primary key,
+  first_name text,
+  last_name text,
+  salary real,
+  commission_pct real,
+  department_id integer references departments(department_id)
+);
+insert into employees values
+  (100,'Steven','King',24000,null,80),
+  (101,'Neena','Kochhar',17000,null,80),
+  (102,'Lex','De Haan',17000,null,80),
+  (103,'Alexander','Hunold',9000,null,50),
+  (104,'Bruce','Ernst',6000,null,50),
+  (105,'David','Austin',4800,null,50),
+  (106,'Valli','Pataballa',4800,null,20),
+  (107,'Diana','Lorentz',4200,null,20),
+  (108,'Nancy','Greenberg',12000,null,10),
+  (109,'Daniel','Faviet',9000,null,10),
+  (110,'John','Chen',8200,0.1,80);
+`;
+
 export const CREATE_TASKS: ExamTask[] = [
   {
     id: "c1",

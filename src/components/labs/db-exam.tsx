@@ -66,9 +66,15 @@ export function DbExam() {
 
   const checkCreate = (task: ExamTask): Result => {
     const db = freshDb("");
+    const own = (code[task.id] || "").trim();
+    if (!own || own === task.starter.trim()) {
+      db.close();
+      return { ok: false, points: 0, message: "لسه مكتبتش تعريف الجدول." };
+    }
     try {
-      db.run(toSqlite(code[CREATE_TASKS[0].id] || ""));
-      db.run(toSqlite(code[CREATE_TASKS[1].id] || ""));
+      // Only the student's own statement for this task runs here; the other table is a
+      // separate task with its own starter text, and running it would fail every check.
+      db.run(toSqlite(own));
     } catch (err) {
       db.close();
       return { ok: false, points: 0, message: `خطأ في التنفيذ: ${(err as Error).message}` };

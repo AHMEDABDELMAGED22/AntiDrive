@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import type { LabExercise } from "@/lib/lab-exercises";
+import { LAB_SEED_SQL } from "@/lib/sql-exam";
 
 export function CodeLab({ exercises, note }: { exercises: LabExercise[]; note: string }) {
   const [ex, setEx] = useState(exercises[0]);
   const [code, setCode] = useState(exercises[0].starter);
   const [checked, setChecked] = useState<Record<string, boolean> | null>(null);
+  const [sqlError, setSqlError] = useState<string | null>(null);
   const [showModel, setShowModel] = useState(false);
 
   const pick = (e: LabExercise) => {
@@ -15,9 +17,34 @@ export function CodeLab({ exercises, note }: { exercises: LabExercise[]; note: s
     setCode(e.starter);
     setChecked(null);
     setShowModel(false);
+    setSqlError(null);
   };
 
-  const run = () => {
+  const run = async () => {
+    setSqlError(null);
+
+    // For SQL exercises the statement has to actually run: keyword matching alone accepts
+    // misspelled or broken SQL. A syntax error means no credit, whatever the keywords say.
+    if (ex.language === "sql") {
+      try {
+        const mod = await import("sql.js");
+        const init = (mod.default ?? mod) as unknown as (cfg: {
+          locateFile: (f: string) => string;
+        }) => Promise<{ Database: new () => { run: (sql: string) => void; close: () => void } }>;
+        const SQL = await init({ locateFile: (f: string) => `/${f}` });
+        const db = new SQL.Database();
+        db.run(LAB_SEED_SQL);
+        const cleaned = code.replace(/\bCOMMIT\b/gi, " ").trim();
+        if (cleaned === "") throw new Error("اكتب استعلام الأول.");
+        db.run(cleaned);
+        db.close();
+      } catch (err) {
+        setChecked({});
+        setSqlError((err as Error).message);
+        return;
+      }
+    }
+
     const result: Record<string, boolean> = {};
     for (const c of ex.checks) {
       result[c.label] = new RegExp(c.check, "m").test(code);
@@ -60,6 +87,7 @@ export function CodeLab({ exercises, note }: { exercises: LabExercise[]; note: s
           onChange={(e) => {
             setCode(e.target.value);
             setChecked(null);
+            setSqlError(null);
           }}
           spellCheck={false}
           dir="ltr"
@@ -81,6 +109,15 @@ export function CodeLab({ exercises, note }: { exercises: LabExercise[]; note: s
           {showModel ? "اخفي الإجابة النموذجية" : "شوف الإجابة النموذجية"}
         </button>
       </div>
+
+      {sqlError && (
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/5 p-3 text-xs leading-6 text-rose-200">
+          الاستعلام مش بيتنفّذ: <span className="font-mono" dir="ltr">{sqlError}</span>
+          <div className="mt-1 text-rose-300/80">
+            مفيش أي بند بيتحسب لحد ما الـSQL يبقى صالح — التصحيح بيشتغل الاستعلام فعلًا مش بس بيدوّر على كلمات.
+          </div>
+        </div>
+      )}
 
       {checked && (
         <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4">
