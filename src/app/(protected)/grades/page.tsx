@@ -1,11 +1,14 @@
 import { requireAuthWithProfile } from "@/services/auth.service";
 import { getUserGradeData } from "@/services/grade.service";
+import { getStudentRanks } from "@/services/rank.service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { GraduationCap, User, Hash, Award, BookOpen, Code } from "lucide-react";
+import { GraduationCap, User, Hash, Award, BookOpen, Code, Trophy, Info } from "lucide-react";
 
 export default async function GradesPage() {
   const { user } = await requireAuthWithProfile();
   const gradeData = await getUserGradeData(user.id);
+  const ranks = gradeData?.student_code ? await getStudentRanks(gradeData.student_code) : null;
+  const rankBySlug = new Map((ranks?.subjects || []).map((r) => [r.subject_slug, r]));
 
 
 
@@ -57,6 +60,45 @@ export default async function GradesPage() {
             </CardContent>
           </Card>
 
+          {/* Overall rank */}
+          {ranks?.overall && (
+            <Card className="border-zinc-800 bg-zinc-900/50 overflow-hidden">
+              <div className="h-1 bg-gradient-to-r from-amber-400 to-yellow-500" />
+              <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                <div className="h-12 w-12 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0">
+                  <Trophy className="h-6 w-6 text-amber-400" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider mb-1">Overall rank</p>
+                  <p className="text-white text-lg font-semibold">
+                    المركز <span className="text-amber-400">{ranks.overall.position}</span> من{" "}
+                    {ranks.overall.ranked_students} طالب
+                  </p>
+                  <p className="text-xs text-zinc-500 mt-1">
+                    متوسط النسبة: {ranks.overall.average_percentage}% · عدد المواد المحسوبة: {ranks.overall.subjects_counted}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* How the ranking is worked out */}
+          <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 flex items-start gap-3">
+            <Info className="h-4 w-4 text-zinc-500 shrink-0 mt-0.5" />
+            <div className="text-xs leading-6 text-zinc-400" dir="rtl">
+              <p>
+                الترتيب محسوب من الدرجات المرفوعة على الموقع فقط، ومش من كل درجاتك في المادة، فمكانك ممكن يتغير لما تنزل باقي الدرجات.
+              </p>
+              <p>
+                ترتيب المادة = مجموع درجاتك المرفوعة في المادة مقارنة بكل طالب عنده درجة مرفوعة في نفس المادة. الطلاب اللي لسه من غير درجات مش داخلين في الترتيب خالص.
+              </p>
+              <p>
+                الترتيب العام = متوسط النسبة المئوية في المواد اللي عندك فيها درجات (مش مجموع الدرجات الخام)، عشان اللي عنده مادتين ما يسبقش اللي عنده خمس مواد.
+              </p>
+              <p>الطلاب اللي ليهم نفس الدرجة بياخدوا نفس المركز، واللي بعدهم بياخد مركزه الحقيقي.</p>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {gradeData.subjects.map((subject, index) => (
               <Card key={index} className="border-zinc-800 bg-zinc-900/50 overflow-hidden flex flex-col h-full">
@@ -68,6 +110,18 @@ export default async function GradesPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-1 flex flex-col justify-center">
+                  {rankBySlug.get(subject.subject_slug) && (
+                    <div className="mb-3 flex items-center justify-between p-3 rounded-xl bg-amber-500/5 border border-amber-500/20">
+                      <span className="text-sm font-medium text-zinc-300 flex items-center gap-2">
+                        <Trophy className="h-4 w-4 text-amber-400" />
+                        المركز في المادة
+                      </span>
+                      <span className="text-sm text-zinc-300">
+                        <span className="text-amber-400 font-bold text-lg">{rankBySlug.get(subject.subject_slug)!.position}</span>
+                        {" "}من {rankBySlug.get(subject.subject_slug)!.ranked_students}
+                      </span>
+                    </div>
+                  )}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between p-3 rounded-xl bg-zinc-800/40 border border-zinc-800">
                       <span className="text-sm font-medium text-zinc-400">Oral</span>
