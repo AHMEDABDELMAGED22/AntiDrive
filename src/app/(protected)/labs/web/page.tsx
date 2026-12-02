@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Code2 } from "lucide-react";
 import { requireAuthWithProfile } from "@/services/auth.service";
-import { WebEditor } from "@/components/labs/web-editor";
+import { WebLabTabs } from "@/components/labs/web-lab-tabs";
 
 export const metadata = {
   title: "Web lab — HTML/CSS/JS | AntiDrive",
@@ -28,7 +28,7 @@ export default async function WebLabPage() {
         </p>
       </div>
 
-      <WebEditor />
+      <WebLabTabs />
     </div>
   );
 }
