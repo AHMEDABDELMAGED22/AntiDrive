@@ -30,7 +30,7 @@ const LABS = [
     title: "Kotlin — تمارين كود",
     body: "تمارين كلاس ودوال، بتتنفذ فعليًا وتتشيك على المخرجات.",
     icon: Terminal,
-    ready: false,
+    ready: true,
     tag: "IT301",
   },
   {
@@ -38,7 +38,7 @@ const LABS = [
     title: "DB — استعلامات SQL",
     body: "استعلامات على قاعدة تجريبية بنفس جداول المحاضرة.",
     icon: Database,
-    ready: false,
+    ready: true,
     tag: "IT304",
   },
 ];
