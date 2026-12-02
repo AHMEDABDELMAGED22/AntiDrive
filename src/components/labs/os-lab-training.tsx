@@ -72,6 +72,12 @@ export function OsLabTraining() {
               {s.what}
             </p>
             <p className="text-[13.5px] leading-7 text-zinc-300" dir="ltr">{s.explain}</p>
+            {s.ar && (
+              <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/50 p-3" dir="rtl">
+                <div className="mb-1 text-[11px] font-semibold text-zinc-500">الشرح بالعربي</div>
+                <p className="text-[13.5px] leading-7 text-zinc-300">{s.ar}</p>
+              </div>
+            )}
 
             <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
               <div className="flex items-center justify-between border-b border-zinc-800 px-2.5 py-1.5">
@@ -131,6 +137,32 @@ export function OsLabTraining() {
         <p className="mt-2 text-[12.5px] leading-6 text-zinc-500">
           Write the whole program yourself without looking, then compare it with the steps above.
         </p>
+      </div>
+
+      <div className="rounded-2xl border border-violet-500/30 bg-violet-500/5 p-3">
+        <div className="text-[13px] font-semibold text-violet-200">Practical exam example — {lab.title}</div>
+        <p className="mt-1 text-[13.5px] leading-7 text-zinc-200" dir="ltr">{lab.exam.question}</p>
+        <div className="mt-2">
+          <div className="text-[11px] font-semibold text-zinc-500">Hints</div>
+          <ul className="mt-1 space-y-1">
+            {lab.exam.hints.map((h, i) => (
+              <li key={i} className="text-[12.5px] leading-6 text-zinc-400" dir="ltr">
+                {i + 1}. {h}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <button
+          onClick={() => setHidden((h) => ({ ...h, __exam: !h.__exam }))}
+          className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-1.5 text-[12px] font-semibold text-violet-200"
+        >
+          {hidden.__exam ? "Show the answer" : "Hide the answer"}
+        </button>
+        {hidden.__exam && (
+          <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-zinc-800 bg-zinc-950 p-3 font-mono text-[13px] leading-6 text-zinc-200" dir="ltr">
+{lab.exam.answer}
+          </pre>
+        )}
       </div>
     </div>
   );
