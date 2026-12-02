@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Clock, Code2, RotateCcw, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Clock, RotateCcw, XCircle } from "lucide-react";
 import type { QuizQuestionRecord } from "@/lib/types";
 import {
   KIND_LABEL,
@@ -46,6 +46,7 @@ export function ExamRunner({ questions, subjectName }: Props) {
   const [written, setWritten] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(DURATION_SECONDS);
+  const [index, setIndex] = useState(0);
 
   useEffect(() => {
     if (submitted) return;
@@ -93,8 +94,35 @@ export function ExamRunner({ questions, subjectName }: Props) {
     );
   }
 
+  const total = exam.length;
+  const question = exam[Math.min(index, total - 1)];
+  const selected = answers[question.id];
+  const isChoice = isChoiceKind(question.kind);
+  const isCode = isCodeKind(question.kind);
+  const isCorrect =
+    isChoice && question.options && selected !== undefined
+      ? question.options[selected] === question.answer
+      : null;
+  const answeredCount = exam.filter(
+    (q) => answers[q.id] !== undefined || (written[q.id] ?? "").trim() !== ""
+  ).length;
+
+  const go = (next: number) => {
+    setIndex(Math.max(0, Math.min(total - 1, next)));
+    if (typeof window !== "undefined") window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const restart = () => {
+    setAnswers({});
+    setWritten({});
+    setSubmitted(false);
+    setSecondsLeft(DURATION_SECONDS);
+    setIndex(0);
+    setRound((value) => value + 1);
+  };
+
   return (
-    <div className="space-y-5">
+    <div dir="rtl" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-3">
         <div className="text-xs text-zinc-400">
           {subjectName} · {choiceQuestions.length} اختياري/صح-غلط
@@ -113,13 +141,7 @@ export function ExamRunner({ questions, subjectName }: Props) {
           {submitted ? (
             <button
               type="button"
-              onClick={() => {
-                setAnswers({});
-                setWritten({});
-                setSubmitted(false);
-                setSecondsLeft(DURATION_SECONDS);
-                setRound((value) => value + 1);
-              }}
+              onClick={restart}
               className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-800 px-3 py-1.5 text-xs text-zinc-300 hover:border-zinc-700"
             >
               <RotateCcw className="h-3.5 w-3.5" /> امتحان جديد
@@ -140,192 +162,201 @@ export function ExamRunner({ questions, subjectName }: Props) {
         <div className="rounded-xl border border-violet-500/30 bg-violet-500/10 px-4 py-3 text-sm text-violet-200">
           نتيجتك: {autoScore} من {autoTotal} صح.
           {essayQuestions.length > 0 &&
-            ` أسئلة علّل (${essayQuestions.length}) بتتراجع يدوي — شوف الإجابة النموذجية تحت.`}
+            ` أسئلة علّل (${essayQuestions.length}) بتتراجع يدوي — شوف الإجابة النموذجية في كل سؤال.`}
         </div>
       )}
 
-      <div className="space-y-3">
-        {choiceQuestions.map((question, index) => {
-          const choice = answers[question.id];
-          const isCorrect =
-            question.options && choice !== undefined
-              ? question.options[choice] === question.answer
-              : null;
-
-          return (
-            <article key={question.id} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-              <div className="flex items-start justify-between gap-3">
-                <p className="text-sm text-zinc-100" dir="auto">
-                  <span className="text-zinc-500 me-2">{index + 1}.</span>
-                  {question.question}
-                </p>
-                <span className="shrink-0 rounded-full border border-zinc-800 px-2 py-0.5 text-[10px] text-zinc-500">
-                  {KIND_LABEL[question.kind]}
-                </span>
-              </div>
-
-              <div className="mt-3 grid gap-2">
-                {(question.options ?? []).map((option, optionIndex) => {
-                  const isSelected = choice === optionIndex;
-                  const showCorrect = submitted && option === question.answer;
-                  return (
-                    <button
-                      key={optionIndex}
-                      type="button"
-                      disabled={submitted}
-                      onClick={() =>
-                        setAnswers((prev) => ({ ...prev, [question.id]: optionIndex }))
-                      }
-                      className={`text-start text-sm rounded-lg border px-3 py-2 transition-colors disabled:cursor-default ${
-                        showCorrect
-                          ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200"
-                          : isSelected
-                            ? "border-violet-500/50 bg-violet-500/10 text-violet-200"
-                            : "border-zinc-800 text-zinc-300 hover:border-zinc-700"
-                      }`}
-                      dir="auto"
-                    >
-                      {option}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {submitted && (
-                <div className="mt-3 space-y-1">
-                  <p
-                    className={`flex items-center gap-2 text-xs ${
-                      isCorrect ? "text-emerald-400" : "text-red-400"
-                    }`}
-                  >
-                    {isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
-                    {isCorrect ? "صح" : `الصح: ${question.answer ?? ""}`}
-                  </p>
-                  {question.explanation && (
-                    <p className="text-xs text-zinc-400 whitespace-pre-wrap" dir="auto">
-                      {question.explanation}
-                    </p>
-                  )}
-                </div>
-              )}
-            </article>
-          );
-        })}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-[11px] text-zinc-400">
+          <span>
+            سؤال {index + 1} من {total}
+          </span>
+          <span>{answeredCount} اتحلّ</span>
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+          <div
+            className="h-full rounded-full bg-violet-500 transition-all"
+            style={{ width: `${((index + 1) / total) * 100}%` }}
+          />
+        </div>
       </div>
 
-      {codeQuestions.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Code2 className="h-4 w-4 text-violet-400" /> كود
-          </h2>
-          {codeQuestions.map((question, index) => (
-            <article key={question.id} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-              <div className="flex items-start justify-between gap-3">
-                <p className="text-sm text-zinc-100" dir="auto">
-                  <span className="text-zinc-500 me-2">{choiceQuestions.length + index + 1}.</span>
-                  {question.question}
-                </p>
-                <span className="shrink-0 rounded-full border border-zinc-800 px-2 py-0.5 text-[10px] text-zinc-500">
-                  {KIND_LABEL[question.kind]}
-                </span>
-              </div>
+      <article className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <p className="min-w-0 text-sm leading-7 text-zinc-100" dir="auto">
+            <span className="me-2 text-zinc-500">{index + 1}.</span>
+            {question.question}
+          </p>
+          <span className="shrink-0 rounded-full border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 text-[10px] text-violet-200">
+            {KIND_LABEL[question.kind] ?? question.kind}
+          </span>
+        </div>
 
-              {question.code_snippet && (
-                <pre
-                  className="mt-3 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-[12px] leading-relaxed text-zinc-300"
-                  dir="ltr"
+        {question.code_snippet && (
+          <pre
+            className="mt-3 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-[12px] leading-relaxed text-zinc-300"
+            dir="ltr"
+          >
+            <code>{question.code_snippet}</code>
+          </pre>
+        )}
+
+        {isChoice && (
+          <div className="mt-3 grid gap-2">
+            {(question.options ?? []).map((option, optionIndex) => {
+              const isSelected = selected === optionIndex;
+              const showCorrect = submitted && option === question.answer;
+              return (
+                <button
+                  key={optionIndex}
+                  type="button"
+                  disabled={submitted}
+                  onClick={() => setAnswers((prev) => ({ ...prev, [question.id]: optionIndex }))}
+                  className={`rounded-xl border px-3 py-2 text-start text-sm transition-colors disabled:cursor-default ${
+                    showCorrect
+                      ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200"
+                      : isSelected
+                        ? "border-violet-500/50 bg-violet-500/10 text-violet-100"
+                        : "border-zinc-800 text-zinc-300 hover:border-zinc-700"
+                  }`}
+                  dir="auto"
                 >
-                  <code>{question.code_snippet}</code>
-                </pre>
-              )}
+                  {option}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-              <textarea
-                value={written[question.id] ?? ""}
-                onChange={(event) =>
-                  setWritten((prev) => ({ ...prev, [question.id]: event.target.value }))
-                }
-                disabled={submitted}
-                placeholder={question.kind === "fix_code" ? "اكتب الكود بعد التصحيح" : "اكتب الكود"}
-                dir="ltr"
-                rows={6}
-                spellCheck={false}
-                className="mt-3 w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-[12px] text-zinc-200 outline-none focus:border-violet-500/50 disabled:opacity-70"
-              />
+        {!isChoice && (
+          <textarea
+            value={written[question.id] ?? ""}
+            onChange={(event) =>
+              setWritten((prev) => ({ ...prev, [question.id]: event.target.value }))
+            }
+            disabled={submitted}
+            placeholder={
+              isCode
+                ? question.kind === "fix_code"
+                  ? "اكتب الكود بعد التصحيح"
+                  : "اكتب الكود"
+                : "اكتب إجابتك"
+            }
+            dir={isCode ? "ltr" : "auto"}
+            rows={isCode ? 6 : 5}
+            spellCheck={false}
+            className={`mt-3 w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm text-zinc-200 outline-none focus:border-violet-500/50 disabled:opacity-70 ${
+              isCode ? "font-mono text-[12px]" : ""
+            }`}
+          />
+        )}
 
-              {submitted && codeGrades[question.id] && (
-                <div className="mt-3 space-y-2 rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
-                  <p
-                    className={`flex items-center gap-2 text-xs ${
-                      codeGrades[question.id]!.passed ? "text-emerald-400" : "text-amber-400"
-                    }`}
-                  >
-                    {codeGrades[question.id]!.passed ? (
-                      <CheckCircle2 className="h-4 w-4" />
-                    ) : (
-                      <XCircle className="h-4 w-4" />
-                    )}
-                    {codeGrades[question.id]!.score}%
-                  </p>
-                  <ul className="space-y-1">
-                    {codeGrades[question.id]!.checks.map((check) => (
-                      <li key={check.label} className="flex items-center gap-2 text-xs text-zinc-400">
-                        {check.ok ? (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                        ) : (
-                          <XCircle className="h-3.5 w-3.5 text-zinc-600" />
-                        )}
-                        <span dir="auto">{check.label}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {question.answer && (
-                    <pre
-                      className="overflow-x-auto rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[12px] leading-relaxed text-emerald-200"
-                      dir="ltr"
-                    >
-                      <code>{question.answer}</code>
-                    </pre>
-                  )}
-                </div>
-              )}
-            </article>
-          ))}
-        </section>
-      )}
-
-      {essayQuestions.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-white">أسئلة علّل</h2>
-          {essayQuestions.map((question, index) => (
-            <article key={question.id} className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-              <p className="text-sm text-zinc-100" dir="auto">
-                <span className="text-zinc-500 me-2">
-                  {choiceQuestions.length + codeQuestions.length + index + 1}.
-                </span>
-                {question.question}
+        {submitted && isChoice && (
+          <div className="mt-3 space-y-1">
+            <p
+              className={`flex items-center gap-2 text-xs ${
+                isCorrect ? "text-emerald-400" : "text-red-400"
+              }`}
+            >
+              {isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
+              {isCorrect ? "صح" : `الصح: ${question.answer ?? ""}`}
+            </p>
+            {question.explanation && (
+              <p className="whitespace-pre-wrap text-xs leading-6 text-zinc-400" dir="auto">
+                {question.explanation}
               </p>
+            )}
+          </div>
+        )}
 
-              <textarea
-                value={written[question.id] ?? ""}
-                onChange={(event) =>
-                  setWritten((prev) => ({ ...prev, [question.id]: event.target.value }))
-                }
-                disabled={submitted}
-                placeholder="اكتب إجابتك"
-                dir="auto"
-                rows={4}
-                className="mt-3 w-full rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm text-zinc-200 outline-none focus:border-violet-500/50 disabled:opacity-70"
-              />
-
-              {submitted && question.answer && (
-                <p className="mt-3 text-xs text-zinc-300 whitespace-pre-wrap" dir="auto">
-                  {question.answer}
-                </p>
+        {submitted && isCode && codeGrades[question.id] && (
+          <div className="mt-3 space-y-2 rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
+            <p
+              className={`flex items-center gap-2 text-xs ${
+                codeGrades[question.id]!.passed ? "text-emerald-400" : "text-amber-400"
+              }`}
+            >
+              {codeGrades[question.id]!.passed ? (
+                <CheckCircle2 className="h-4 w-4" />
+              ) : (
+                <XCircle className="h-4 w-4" />
               )}
-            </article>
-          ))}
-        </section>
-      )}
+              {codeGrades[question.id]!.score}%
+            </p>
+            <ul className="space-y-1">
+              {codeGrades[question.id]!.checks.map((check) => (
+                <li key={check.label} className="flex items-center gap-2 text-xs text-zinc-400">
+                  {check.ok ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                  ) : (
+                    <XCircle className="h-3.5 w-3.5 text-zinc-600" />
+                  )}
+                  <span dir="auto">{check.label}</span>
+                </li>
+              ))}
+            </ul>
+            {question.answer && (
+              <pre
+                className="overflow-x-auto rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[12px] leading-relaxed text-emerald-200"
+                dir="ltr"
+              >
+                <code>{question.answer}</code>
+              </pre>
+            )}
+          </div>
+        )}
+
+        {submitted && !isChoice && !isCode && question.answer && (
+          <p className="mt-3 whitespace-pre-wrap text-xs leading-6 text-zinc-300" dir="auto">
+            {question.answer}
+          </p>
+        )}
+      </article>
+
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => go(index - 1)}
+          disabled={index === 0}
+          className="inline-flex items-center gap-1 rounded-xl border border-zinc-800 px-3 py-2 text-xs text-zinc-300 disabled:opacity-40"
+        >
+          <ChevronRight className="h-4 w-4" /> السابق
+        </button>
+        <div className="flex flex-wrap justify-center gap-1">
+          {exam.map((q, i) => {
+            const done = answers[q.id] !== undefined || (written[q.id] ?? "").trim() !== "";
+            return (
+              <button
+                key={q.id}
+                type="button"
+                onClick={() => go(i)}
+                aria-label={`سؤال ${i + 1}`}
+                className={`h-1.5 w-4 rounded-full ${
+                  i === index ? "bg-violet-400" : done ? "bg-zinc-500" : "bg-zinc-800"
+                }`}
+              />
+            );
+          })}
+        </div>
+        {index >= total - 1 && !submitted ? (
+          <button
+            type="button"
+            onClick={() => setSubmitted(true)}
+            className="rounded-xl bg-violet-600 px-3 py-2 text-xs font-medium text-white hover:bg-violet-700"
+          >
+            سلّم الامتحان
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => go(index + 1)}
+            disabled={index >= total - 1}
+            className="inline-flex items-center gap-1 rounded-xl border border-violet-500/40 bg-violet-500/10 px-3 py-2 text-xs text-violet-200 disabled:opacity-40"
+          >
+            التالي <ChevronLeft className="h-4 w-4" />
+          </button>
+        )}
+      </div>
     </div>
   );
 }
