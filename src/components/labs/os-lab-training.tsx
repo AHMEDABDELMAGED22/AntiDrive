@@ -4,6 +4,29 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { OS_LABS } from "@/lib/os-labs";
 
+function ArabicExplain({ text }: { text: string }) {
+  const parts = text.split(/(\[\[[^\]]+\]\])/g);
+  return (
+    <p className="text-[13.5px] leading-7 text-zinc-300" dir="rtl">
+      {parts.map((part, i) => {
+        const m = part.match(/^\[\[(.+)\]\]$/);
+        if (m) {
+          return (
+            <code
+              key={i}
+              dir="ltr"
+              className="mx-1 inline-block rounded bg-zinc-800/80 px-1.5 py-0.5 align-middle font-mono text-[12px] text-violet-200"
+            >
+              {m[1]}
+            </code>
+          );
+        }
+        return <span key={i}>{part}</span>;
+      })}
+    </p>
+  );
+}
+
 export function OsLabTraining() {
   const [labId, setLabId] = useState(OS_LABS[0].id);
   const lab = OS_LABS.find((l) => l.id === labId) ?? OS_LABS[0];
@@ -11,6 +34,10 @@ export function OsLabTraining() {
   const part = lab.parts.find((p) => p.id === partId) ?? lab.parts[0];
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const [typed, setTyped] = useState<Record<string, string>>({});
+  const [examAnswer, setExamAnswer] = useState("");
+  const [examFeedback, setExamFeedback] = useState<
+    { ok: boolean; label: string; why: string; line?: number }[] | null
+  >(null);
 
   const pickLab = (id: string) => {
     const l = OS_LABS.find((x) => x.id === id);
@@ -75,7 +102,7 @@ export function OsLabTraining() {
             {s.ar && (
               <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/50 p-3" dir="rtl">
                 <div className="mb-1 text-[11px] font-semibold text-zinc-500">الشرح بالعربي</div>
-                <p className="text-[13.5px] leading-7 text-zinc-300">{s.ar}</p>
+                <ArabicExplain text={s.ar} />
               </div>
             )}
 
@@ -152,12 +179,71 @@ export function OsLabTraining() {
             ))}
           </ul>
         </div>
-        <button
-          onClick={() => setHidden((h) => ({ ...h, __exam: !h.__exam }))}
-          className="mt-3 rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-1.5 text-[12px] font-semibold text-violet-200"
-        >
-          {hidden.__exam ? "Show the answer" : "Hide the answer"}
-        </button>
+        <textarea
+          value={examAnswer}
+          onChange={(e) => setExamAnswer(e.target.value)}
+          rows={12}
+          spellCheck={false}
+          dir="ltr"
+          placeholder="Write your program here, then submit it for feedback."
+          className="mt-3 w-full rounded-xl border border-zinc-800 bg-zinc-950 p-3 font-mono text-[13px] leading-6 text-zinc-200 outline-none focus:border-violet-500/60"
+        />
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => {
+              const lines = examAnswer.split("\n");
+              const feedback = lab.exam.checks.map((c) => {
+                let re: RegExp;
+                try {
+                  re = new RegExp(c.re, "m");
+                } catch {
+                  return { ok: false, label: c.label, why: c.why };
+                }
+                const lineIndex = lines.findIndex((l) => re.test(l));
+                return {
+                  ok: lineIndex >= 0,
+                  label: c.label,
+                  why: c.why,
+                  line: lineIndex >= 0 ? lineIndex + 1 : undefined,
+                };
+              });
+              setExamFeedback(feedback);
+            }}
+            disabled={examAnswer.trim() === ""}
+            className="rounded-lg bg-violet-500 px-3.5 py-2 text-[12px] font-semibold text-white disabled:opacity-40"
+          >
+            Submit my answer
+          </button>
+          <button
+            onClick={() => setHidden((h) => ({ ...h, __exam: !h.__exam }))}
+            className="rounded-lg border border-violet-500/40 bg-violet-500/10 px-3 py-2 text-[12px] font-semibold text-violet-200"
+          >
+            {hidden.__exam ? "Hide the model answer" : "Show the model answer"}
+          </button>
+        </div>
+
+        {examFeedback && (
+          <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
+            <div className="mb-2 text-[12px] font-semibold text-zinc-300">
+              {examFeedback.filter((f) => f.ok).length} of {examFeedback.length} requirements found
+            </div>
+            <ul className="space-y-2">
+              {examFeedback.map((f, i) => (
+                <li key={i} className="flex gap-2 text-[12.5px] leading-6">
+                  <span className={f.ok ? "text-emerald-400" : "text-rose-400"}>{f.ok ? "✓" : "✗"}</span>
+                  <span className="min-w-0">
+                    <span className={f.ok ? "text-zinc-300" : "text-zinc-200"}>{f.label}</span>
+                    {f.ok && f.line ? (
+                      <span className="text-zinc-500"> — line {f.line}</span>
+                    ) : (
+                      <span className="block text-zinc-500">{f.why}</span>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {hidden.__exam && (
           <pre className="mt-2 overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-zinc-800 bg-zinc-950 p-3 font-mono text-[13px] leading-6 text-zinc-200" dir="ltr">
 {lab.exam.answer}
