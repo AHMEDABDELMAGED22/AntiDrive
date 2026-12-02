@@ -4,14 +4,16 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { WebEditor } from "@/components/labs/web-editor";
 import { WebProject } from "@/components/labs/web-project";
+import { WebExamExamples } from "@/components/labs/web-exam-examples";
 
 const TABS = [
-  { id: "exercises", label: "تمارين قصيرة" },
+  { id: "examples", label: "أمثلة العملي" },
   { id: "project", label: "المشروع المتكامل" },
+  { id: "exercises", label: "تمارين قصيرة" },
 ];
 
 export function WebLabTabs() {
-  const [tab, setTab] = useState("exercises");
+  const [tab, setTab] = useState("examples");
 
   return (
     <div className="space-y-4">
@@ -32,8 +34,9 @@ export function WebLabTabs() {
         ))}
       </div>
 
-      {tab === "exercises" && <WebEditor />}
+      {tab === "examples" && <WebExamExamples />}
       {tab === "project" && <WebProject />}
+      {tab === "exercises" && <WebEditor />}
     </div>
   );
 }
