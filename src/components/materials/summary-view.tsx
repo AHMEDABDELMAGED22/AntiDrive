@@ -282,9 +282,6 @@ export function SummaryView({ markdown }: { markdown: string }) {
               key={index}
               className="rounded-2xl border-2 border-amber-400/40 bg-amber-400/[0.07] p-4 shadow-[0_0_0_1px_rgba(251,191,36,0.08)]"
             >
-              <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold text-amber-300">
-                <PenLine className="h-3.5 w-3.5" /> الجملة اللي تكتبها في الامتحان
-              </div>
               <Prose lines={block.lines} className="[&_p]:text-[13.5px] [&_p]:font-medium [&_p]:text-amber-50" />
             </div>
           );

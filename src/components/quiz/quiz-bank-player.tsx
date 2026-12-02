@@ -13,6 +13,8 @@ import {
 
 interface Props {
   questions: QuizQuestionRecord[];
+  /** "study" shows the model answer and rubric right after grading; "test" keeps them hidden until revealed. */
+  mode?: "study" | "test";
 }
 
 function ScoreBar({ grade }: { grade: RubricGrade }) {
@@ -43,7 +45,16 @@ function ScoreBar({ grade }: { grade: RubricGrade }) {
   );
 }
 
-export function QuizBankPlayer({ questions }: Props) {
+export function QuizBankPlayer({ questions: source, mode = "study" }: Props) {
+  const questions = useMemo(() => {
+    if (mode !== "test") return source;
+    const copy = [...source];
+    for (let i = copy.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }, [source, mode]);
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<Record<string, number>>({});
   const [written, setWritten] = useState<Record<string, string>>({});
@@ -172,7 +183,7 @@ export function QuizBankPlayer({ questions }: Props) {
           </div>
         )}
 
-        {!isChoice && question.rubric && question.rubric.length > 0 && (
+        {!isChoice && (mode === "study" || revealed[question.id]) && question.rubric && question.rubric.length > 0 && (
           <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/40 p-3">
             <p className="mb-1 text-[11px] font-semibold text-zinc-400">بتتصحح على</p>
             <ul className="space-y-1">
@@ -194,7 +205,7 @@ export function QuizBankPlayer({ questions }: Props) {
               onClick={() => {
                 const result = gradeWithRubric(written[question.id], question.rubric);
                 setGraded((prev) => ({ ...prev, [question.id]: result }));
-                setRevealed((prev) => ({ ...prev, [question.id]: true }));
+                if (mode === "study") setRevealed((prev) => ({ ...prev, [question.id]: true }));
               }}
               className="rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-violet-700"
             >
@@ -223,7 +234,7 @@ export function QuizBankPlayer({ questions }: Props) {
           </p>
         )}
 
-        {!isChoice && (revealed[question.id] || graded[question.id]) && question.answer && (
+        {!isChoice && (revealed[question.id] || (mode === "study" && graded[question.id])) && question.answer && (
           <pre
             className="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-[12px] leading-relaxed text-emerald-200"
             dir={isCode ? "ltr" : "auto"}
@@ -232,7 +243,7 @@ export function QuizBankPlayer({ questions }: Props) {
           </pre>
         )}
 
-        {!isChoice && (revealed[question.id] || graded[question.id]) && question.explanation && (
+        {!isChoice && (revealed[question.id] || (mode === "study" && graded[question.id])) && question.explanation && (
           <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-zinc-400" dir="auto">
             {question.explanation}
           </p>
