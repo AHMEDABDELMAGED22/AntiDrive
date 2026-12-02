@@ -425,7 +425,7 @@ export async function getQuizBank(quizId: string): Promise<LessonQuiz | null> {
     if (!summary) return null;
     if (summary.id === DEMO_WEB_QUIZ.id) return DEMO_WEB_QUIZ;
     const lessonNumber = summary.covers_lessons?.[0];
-    return lessonNumber ? demoLessonQuiz(lessonNumber) : { ...summary, questions: [] };
+    return lessonNumber ? demoLessonQuiz(lessonNumber, summary.subject_id) : { ...summary, questions: [] };
   }
 
   const supabase = await createClient();
@@ -457,7 +457,7 @@ export async function getLessonQuiz(
   lessonId: string,
   lessonNumber: number
 ): Promise<LessonQuiz | null> {
-  if (isDemoMode()) return demoLessonQuiz(lessonNumber);
+  if (isDemoMode()) return demoLessonQuiz(lessonNumber, subjectId);
 
   const supabase = await createClient();
 

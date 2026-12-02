@@ -13,6 +13,7 @@ import type {
 } from "@/lib/types";
 import { DEMO_QUESTION_ROWS } from "@/lib/demo-data";
 import { KOTLIN_SUMMARIES } from "@/lib/demo-summaries";
+import { DEMO_KOTLIN_L1_QUIZ } from "@/lib/demo-kotlin-quiz";
 
 /** Local preview mode — set NEXT_PUBLIC_DEMO_DATA=1 to render with sample content. */
 export function isDemoMode(): boolean {
@@ -135,13 +136,13 @@ const DEMO_OS_LESSONS: LessonWithStats[] = DEMO_LESSON_DEFS.map((def) => ({
   question_count: DEMO_QUESTION_ROWS_ACTIVE.filter((row) => row.lesson === def.number).length,
 }));
 
-const DEMO_KOTLIN_LESSON_DEFS: { number: number; title: string }[] = [
-  { number: 1, title: "Introduction — Data Types and If Statement" },
-  { number: 2, title: "Arrays" },
-  { number: 3, title: "Functions" },
-  { number: 4, title: "Controlling Program Flow" },
-  { number: 5, title: "Exception Handling" },
-  { number: 6, title: "Collections and Arrays" },
+const DEMO_KOTLIN_LESSON_DEFS: { number: number; title: string; questions: number }[] = [
+  { number: 1, title: "Introduction — Data Types and If Statement", questions: 13 },
+  { number: 2, title: "Arrays", questions: 12 },
+  { number: 3, title: "Functions", questions: 13 },
+  { number: 4, title: "Controlling Program Flow", questions: 13 },
+  { number: 5, title: "Exception Handling", questions: 13 },
+  { number: 6, title: "Collections and Arrays", questions: 13 },
 ];
 
 const DEMO_KOTLIN_LESSONS: LessonWithStats[] = DEMO_KOTLIN_LESSON_DEFS.map((def) => ({
@@ -156,7 +157,7 @@ const DEMO_KOTLIN_LESSONS: LessonWithStats[] = DEMO_KOTLIN_LESSON_DEFS.map((def)
   created_at: "2026-12-02T00:00:00.000Z",
   updated_at: "2026-12-02T00:00:00.000Z",
   file_count: 0,
-  question_count: 0,
+  question_count: def.questions,
 }));
 
 export const DEMO_LESSONS: LessonWithStats[] = [...DEMO_OS_LESSONS, ...DEMO_KOTLIN_LESSONS];
@@ -452,7 +453,13 @@ export const DEMO_WEB_QUIZ: LessonQuiz = {
 
 export const DEMO_ALL_QUIZ_BANKS: QuizBankSummary[] = [...DEMO_QUIZ_BANKS, DEMO_WEB_QUIZ];
 
-export function demoLessonQuiz(lessonNumber: number): LessonQuiz | null {
+export function demoLessonQuiz(lessonNumber: number, subjectId?: string): LessonQuiz | null {
+  // The demo banks all belong to Operating Systems. Without this guard every
+  // subject's lesson 1 (and 2, 3 ...) previewed the OS quiz, which made the
+  // question counter show another subject's numbers.
+  if (subjectId && subjectId !== OS_ID) {
+    return subjectId === KOTLIN_ID && lessonNumber === 1 ? DEMO_KOTLIN_L1_QUIZ : null;
+  }
   const summary = DEMO_ALL_QUIZ_BANKS.find((quiz) => quiz.covers_lessons?.includes(lessonNumber));
   if (!summary) return null;
   if (summary.id === DEMO_WEB_QUIZ.id) return DEMO_WEB_QUIZ;
