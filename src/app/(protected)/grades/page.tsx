@@ -4,6 +4,18 @@ import { getStudentRanks } from "@/services/rank.service";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GraduationCap, User, Hash, Award, BookOpen, Code, Trophy, Info } from "lucide-react";
 
+/**
+ * Isolates a number (or a number with a sign) so bidi layout cannot reorder it
+ * against the Arabic around it: "المركز 23 من 148" and "80%" stay in that order.
+ */
+function Num({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span dir="ltr" style={{ unicodeBidi: "isolate" }} className={className}>
+      {children}
+    </span>
+  );
+}
+
 export default async function GradesPage() {
   const { user } = await requireAuthWithProfile();
   const gradeData = await getUserGradeData(user.id);
@@ -70,12 +82,15 @@ export default async function GradesPage() {
                 </div>
                 <div className="flex-1">
                   <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider mb-1">Overall rank</p>
-                  <p className="text-white text-lg font-semibold">
-                    المركز <span className="text-amber-400">{ranks.overall.position}</span> من{" "}
-                    {ranks.overall.ranked_students} طالب
+                  <p dir="rtl" className="text-white text-lg font-semibold">
+                    المركز{" "}
+                    <Num className="text-amber-400">{ranks.overall.position}</Num> من{" "}
+                    <Num>{ranks.overall.ranked_students}</Num> طالب
                   </p>
-                  <p className="text-xs text-zinc-500 mt-1">
-                    متوسط النسبة: {ranks.overall.average_percentage}% · عدد المواد المحسوبة: {ranks.overall.subjects_counted}
+                  <p dir="rtl" className="text-xs text-zinc-500 mt-1">
+                    متوسط النسبة:{" "}
+                    <Num>{`${ranks.overall.average_percentage}%`}</Num>
+                    {" · "}عدد المواد المحسوبة: <Num>{ranks.overall.subjects_counted}</Num>
                   </p>
                 </div>
               </CardContent>
@@ -116,9 +131,9 @@ export default async function GradesPage() {
                         <Trophy className="h-4 w-4 text-amber-400" />
                         المركز في المادة
                       </span>
-                      <span className="text-sm text-zinc-300">
-                        <span className="text-amber-400 font-bold text-lg">{rankBySlug.get(subject.subject_slug)!.position}</span>
-                        {" "}من {rankBySlug.get(subject.subject_slug)!.ranked_students}
+                      <span dir="rtl" className="text-sm text-zinc-300">
+                        <Num className="text-amber-400 font-bold text-lg">{rankBySlug.get(subject.subject_slug)!.position}</Num>
+                        {" "}من <Num>{rankBySlug.get(subject.subject_slug)!.ranked_students}</Num>
                       </span>
                     </div>
                   )}
