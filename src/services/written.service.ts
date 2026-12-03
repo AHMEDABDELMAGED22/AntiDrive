@@ -157,7 +157,7 @@ export async function getWrittenPaper(paperId: string): Promise<WrittenPaperDeta
 
   const { data: questionRows } = await supabase
     .from("written_questions")
-    .select("*, written_checkpoints(id, label, weight, sort_order)")
+    .select("id, paper_id, lesson_id, number, prompt, prompt_extra, marks, sort_order, written_checkpoints(id, weight, sort_order)")
     .eq("paper_id", paperId)
     .order("sort_order", { ascending: true });
 
@@ -187,14 +187,14 @@ export async function getWrittenPaper(paperId: string): Promise<WrittenPaperDeta
     const checkpoints = (
       (row.written_checkpoints ?? []) as {
         id: string;
-        label: string;
+        label?: string;
         weight: number | string;
         sort_order: number;
       }[]
     )
       .map((c) => ({
         id: String(c.id),
-        label: c.label,
+        label: c.label ?? "",
         weight: Number(c.weight ?? 1),
         sort_order: Number(c.sort_order ?? 0),
       }))
@@ -208,11 +208,13 @@ export async function getWrittenPaper(paperId: string): Promise<WrittenPaperDeta
       prompt: String(row.prompt),
       prompt_extra: (row.prompt_extra as string | null) ?? null,
       marks: row.marks === null ? null : Number(row.marks),
-      model_answer: String(row.model_answer),
-      model_answer_extra: (row.model_answer_extra as string | null) ?? null,
-      model_answer_note: (row.model_answer_note as string | null) ?? null,
+      // The model answer is NOT sent with the page. It is fetched by revealWrittenModel
+      // only after this student has a saved, non-empty answer for the question.
+      model_answer: "",
+      model_answer_extra: null,
+      model_answer_note: null,
       sort_order: Number(row.sort_order ?? 0),
-      checkpoints,
+      checkpoints: checkpoints.map((c) => ({ ...c, label: "" })),
       my_answer: answers.get(String(row.id)) ?? null,
     };
   });
@@ -339,4 +341,65 @@ export async function saveWrittenChecks(
 
   if (error) return { ok: false };
   return { ok: true };
+}
+
+/** Model answer + checklist for one question. Only returned once this student has saved a non-empty answer. */
+export async function revealWrittenModel(questionId: string): Promise<
+  | {
+      ok: true;
+      model_answer: string;
+      model_answer_extra: string | null;
+      model_answer_note: string | null;
+      checkpoints: { id: string; label: string; weight: number; sort_order: number }[];
+    }
+  | { ok: false; reason: "write_first" | "error" }
+> {
+  if (isDemoMode()) {
+    const q = seedQuestion(questionId);
+    if (!q) return { ok: false, reason: "error" };
+    return {
+      ok: true,
+      model_answer: q.model_answer,
+      model_answer_extra: q.model_answer_extra,
+      model_answer_note: q.model_answer_note,
+      checkpoints: q.checkpoints,
+    };
+  }
+
+  const { user } = await requireAuthWithProfile();
+  const supabase = await createClient();
+
+  const { data: mine } = await supabase
+    .from("written_answers")
+    .select("body")
+    .eq("user_id", user.id)
+    .eq("question_id", questionId)
+    .maybeSingle();
+  if (!mine || String(mine.body ?? "").trim().length === 0) return { ok: false, reason: "write_first" };
+
+  const { data: q, error } = await supabase
+    .from("written_questions")
+    .select("model_answer, model_answer_extra, model_answer_note, written_checkpoints(id, label, weight, sort_order)")
+    .eq("id", questionId)
+    .maybeSingle();
+  if (error || !q) return { ok: false, reason: "error" };
+
+  const checkpoints = (
+    (q.written_checkpoints ?? []) as { id: string; label: string; weight: number | string; sort_order: number }[]
+  )
+    .map((c) => ({
+      id: String(c.id),
+      label: c.label,
+      weight: Number(c.weight ?? 1),
+      sort_order: Number(c.sort_order ?? 0),
+    }))
+    .sort((a, b) => a.sort_order - b.sort_order);
+
+  return {
+    ok: true,
+    model_answer: String(q.model_answer),
+    model_answer_extra: (q.model_answer_extra as string | null) ?? null,
+    model_answer_note: (q.model_answer_note as string | null) ?? null,
+    checkpoints,
+  };
 }

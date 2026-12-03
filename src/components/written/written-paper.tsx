@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, ChevronDown, Circle, Eye, EyeOff, Save } from "lucide-react";
-import { saveWrittenAnswer, saveWrittenChecks } from "@/services/written.service";
+import { revealWrittenModel, saveWrittenAnswer, saveWrittenChecks } from "@/services/written.service";
 import type { WrittenPaperDetail, WrittenQuestion } from "@/lib/written-types";
 
 type SaveState = "idle" | "saving" | "saved" | "error" | "demo";
@@ -48,9 +48,57 @@ function QuestionCard({
   const [body, setBody] = useState(question.my_answer?.body ?? "");
   const [checked, setChecked] = useState<string[]>(question.my_answer?.checked ?? []);
   const [open, setOpen] = useState(false);
+  const [model, setModel] = useState<
+    | null
+    | {
+        model_answer: string;
+        model_answer_extra: string | null;
+        model_answer_note: string | null;
+        checkpoints: { id: string; label: string; weight: number; sort_order: number }[];
+      }
+  >(question.model_answer ? question : null);
+  const [revealMsg, setRevealMsg] = useState("");
+  const [revealing, setRevealing] = useState(false);
+  const hasAnswer = body.trim().length > 0;
   const [save, setSave] = useState<SaveState>("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const firstRender = useRef(true);
+
+  const flushSave = async () => {
+    if (timer.current) clearTimeout(timer.current);
+    const res = await saveWrittenAnswer(question.id, body);
+    if (res.demo) setSave("demo");
+    else setSave(res.ok ? "saved" : "error");
+    return res.ok;
+  };
+
+  const toggleOpen = async () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    if (!hasAnswer) {
+      setRevealMsg("اكتب إجابتك الأول، وبعدها الإجابة النموذجية هتظهر.");
+      return;
+    }
+    setRevealMsg("");
+    if (!model) {
+      setRevealing(true);
+      const saved = await flushSave();
+      const res = saved ? await revealWrittenModel(question.id) : null;
+      setRevealing(false);
+      if (!res || !res.ok) {
+        setRevealMsg(
+          res && res.reason === "write_first"
+            ? "اكتب إجابتك الأول، وبعدها الإجابة النموذجية هتظهر."
+            : "مقدرتش أحفظ إجابتك أو أجيب الإجابة النموذجية. جرّب تاني."
+        );
+        return;
+      }
+      setModel(res);
+    }
+    setOpen(true);
+  };
 
   useEffect(() => {
     if (firstRender.current) {
@@ -59,10 +107,8 @@ function QuestionCard({
     }
     if (timer.current) clearTimeout(timer.current);
     setSave("saving");
-    timer.current = setTimeout(async () => {
-      const res = await saveWrittenAnswer(question.id, body);
-      if (res.demo) setSave("demo");
-      else setSave(res.ok ? "saved" : "error");
+    timer.current = setTimeout(() => {
+      void flushSave();
     }, 1100);
     return () => {
       if (timer.current) clearTimeout(timer.current);
@@ -77,13 +123,14 @@ function QuestionCard({
   };
 
   const score = useMemo(() => {
-    const hit = question.checkpoints.filter((c) => checked.includes(c.id));
+    const cps = model?.checkpoints ?? question.checkpoints;
+    const hit = cps.filter((c) => checked.includes(c.id));
     return {
       hit: hit.length,
-      total: question.checkpoints.length,
+      total: cps.length,
       marks: hit.reduce((sum, c) => sum + c.weight, 0),
     };
-  }, [checked, question.checkpoints]);
+  }, [checked, model, question.checkpoints]);
 
   const words = body.trim() ? body.trim().split(/\s+/).length : 0;
 
@@ -135,6 +182,9 @@ function QuestionCard({
         <textarea
           value={body}
           onChange={(event) => setBody(event.target.value)}
+          onBlur={() => {
+            if (hasAnswer) void flushSave();
+          }}
           dir="auto"
           placeholder="اكتب إجابتك هنا زي ما هتكتبها في الورقة — بالنقاط أو بالكود، وبعدين قارنها بالإجابة النموذجية."
           className="h-52 w-full resize-y rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-[13.5px] leading-7 text-zinc-200 outline-none focus:border-violet-500"
@@ -144,45 +194,51 @@ function QuestionCard({
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => void toggleOpen()}
+          disabled={revealing}
           className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/15 px-3.5 py-2 text-xs font-semibold text-violet-200 hover:bg-violet-500/25"
         >
           {open ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-          {open ? "اقفل الإجابة النموذجية" : "شوف الإجابة النموذجية"}
+          {revealing ? "ثواني..." : open ? "اقفل الإجابة النموذجية" : "شوف الإجابة النموذجية"}
           <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
         <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
           <Save className="h-3 w-3" /> الحفظ تلقائي
         </span>
+        {revealMsg && (
+          <span className="text-[11px] text-amber-300" dir="rtl">
+            {revealMsg}
+          </span>
+        )}
       </div>
 
-      {open && (
+      {open && model && (
         <div className="mt-4 space-y-3 rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3.5">
           <div>
             <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-emerald-300/80" dir="rtl">
               الإجابة النموذجية
             </p>
             <p className="whitespace-pre-wrap text-[13.5px] leading-7 text-emerald-50" dir="auto">
-              {question.model_answer}
+              {model.model_answer}
             </p>
           </div>
 
-          {question.model_answer_extra && (
+          {model.model_answer_extra && (
             <pre
               dir="ltr"
               className="overflow-x-auto rounded-lg border border-emerald-500/20 bg-zinc-950 p-3 font-mono text-[12px] leading-5 text-emerald-100"
             >
-              {question.model_answer_extra}
+              {model.model_answer_extra}
             </pre>
           )}
 
-          {question.model_answer_note && (
+          {model.model_answer_note && (
             <p className="text-[11px] text-emerald-300/70" dir="rtl">
-              {question.model_answer_note}
+              {model.model_answer_note}
             </p>
           )}
 
-          {question.checkpoints.length > 0 && (
+          {model.checkpoints.length > 0 && (
             <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400" dir="rtl">
@@ -193,7 +249,7 @@ function QuestionCard({
                 </span>
               </div>
               <div className="space-y-0.5">
-                {question.checkpoints.map((checkpoint) => (
+                {model.checkpoints.map((checkpoint) => (
                   <CheckpointRow
                     key={checkpoint.id}
                     label={checkpoint.label}
