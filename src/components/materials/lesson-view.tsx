@@ -15,6 +15,7 @@ import {
   Target,
 } from "lucide-react";
 import { MaterialsList } from "@/components/materials/materials-list";
+import { SaDiagrams } from "@/components/materials/sa-diagrams";
 import { SummaryView } from "@/components/materials/summary-view";
 import { BidiText } from "@/components/bidi";
 import { VideoList } from "@/components/materials/video-list";
@@ -144,6 +145,7 @@ export function LessonView({
           <SectionTitle icon={Sparkles}>الشرح</SectionTitle>
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4">
             <SummaryView markdown={lesson.summary_md} />
+            <SaDiagrams subjectSlug={subjectSlug} lessonNumber={String(Number(lesson.number))} />
           </div>
         </section>
       )}
