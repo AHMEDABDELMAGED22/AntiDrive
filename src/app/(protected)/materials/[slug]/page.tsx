@@ -37,6 +37,12 @@ export default async function SubjectMaterialsPage({
     getSubjectVideos(subject.id),
   ]);
 
+  // Describe only what this subject's exam really draws from its own bank.
+  const examParts: string[] = [];
+  if (stats.mcq > 0) examParts.push(`${Math.min(20, stats.mcq)} اختياري وصح/غلط`);
+  if (stats.code > 0) examParts.push("سؤال كود");
+  if (stats.essay > 0) examParts.push(`${Math.min(2, stats.essay) === 1 ? "سؤال" : "سؤالين"} علّل`);
+
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       <div>
@@ -63,7 +69,7 @@ export default async function SubjectMaterialsPage({
           <div>
             <p className="text-sm font-semibold text-white">امتحان كامل</p>
             <p className="text-xs text-zinc-400 mt-0.5">
-              20 اختياري وصح/غلط + سؤال كود + سؤالين علّل، عشوائي من كل الدروس، بتصحيح فوري ومؤقت 30 دقيقة.
+              {examParts.join(" + ")}، عشوائي من كل الدروس، بتصحيح فوري ومؤقت 30 دقيقة.
             </p>
           </div>
         </div>
