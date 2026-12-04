@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireAuthWithProfile } from "@/services/auth.service";
 import { getUserGradeData } from "@/services/grade.service";
 import { getStudentRanks } from "@/services/rank.service";
@@ -229,13 +230,20 @@ export default async function GradesPage() {
             <div className="h-16 w-16 rounded-2xl bg-zinc-800/60 border border-zinc-700 flex items-center justify-center mb-4">
               <GraduationCap className="h-8 w-8 text-zinc-500" />
             </div>
-            <h3 className="text-lg font-semibold text-zinc-300 mb-2">
-              No code was attached to this account
+            <h3 className="text-lg font-semibold text-zinc-300 mb-2" dir="rtl">
+              لسه مفيش كود طالب مربوط بحسابك
             </h3>
-            <p className="text-sm text-zinc-500 max-w-sm">
-              If you have a student code, you can link it during account registration.
-              Contact your administrator if you believe this is an error.
+            <p className="text-sm text-zinc-500 max-w-sm leading-6" dir="rtl">
+              لو عندك كود الطالب، اربطه من الإعدادات دلوقتي وهتشوف درجاتك وترتيبك هنا.
+              لو الكود مش بيشتغل، كلّم الدكتور.
             </p>
+            <Link
+              href="/settings"
+              className="mt-5 inline-flex items-center rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium text-white hover:bg-violet-500"
+              dir="rtl"
+            >
+              اربط كود الطالب
+            </Link>
           </CardContent>
         </Card>
       )}

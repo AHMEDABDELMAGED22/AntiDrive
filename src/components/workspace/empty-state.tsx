@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FolderOpen } from "lucide-react";
 
 interface Props {
@@ -6,7 +7,7 @@ interface Props {
 
 export function EmptyState({ type }: Props) {
   const messages = {
-    workspace: { title: "Your workspace is empty", desc: "Create a folder or upload files to get started" },
+    workspace: { title: "Your workspace is empty", desc: "Create a folder or upload files to get started. This space is for your own files. To study the subjects, open Study from the menu." },
     folder: { title: "This folder is empty", desc: "Upload files or create subfolders" },
     search: { title: "No results found", desc: "Try a different search term" },
   };
@@ -19,6 +20,11 @@ export function EmptyState({ type }: Props) {
       </div>
       <h3 className="text-lg font-medium text-zinc-300 mb-1">{title}</h3>
       <p className="text-sm text-zinc-500 max-w-sm">{desc}</p>
+      {type === "workspace" && (
+        <Link href="/materials" className="mt-4 text-sm text-violet-300 hover:text-violet-200">
+          Go to Study
+        </Link>
+      )}
     </div>
   );
 }

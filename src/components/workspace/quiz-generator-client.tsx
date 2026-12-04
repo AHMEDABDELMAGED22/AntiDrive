@@ -210,7 +210,7 @@ export function QuizGeneratorClient() {
             AI Quiz Generator
           </h1>
           <p className="text-zinc-400 text-sm mt-2">
-            Upload course materials and generate practice quizzes instantly using Gemini AI.
+            Upload course materials and generate practice quizzes instantly using Gemini AI. Optional: the Study section already has ready-made question banks and exams for every subject.
           </p>
         </div>
 
