@@ -215,7 +215,9 @@ export function ExamRunner({ questions, subjectName }: Props) {
                   className={`rounded-xl border px-3 py-2 text-start text-sm transition-colors disabled:cursor-default ${
                     showCorrect
                       ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-200"
-                      : isSelected
+                      : submitted && isSelected
+                        ? "border-red-500/50 bg-red-500/10 text-red-200"
+                        : isSelected
                         ? "border-violet-500/50 bg-violet-500/10 text-violet-100"
                         : "border-zinc-800 text-zinc-300 hover:border-zinc-700"
                   }`}
@@ -261,6 +263,14 @@ export function ExamRunner({ questions, subjectName }: Props) {
               {isCorrect ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
               {isCorrect ? "صح" : `الصح: ${question.answer ?? ""}`}
             </p>
+            {!isCorrect && selected !== undefined && (
+              <p className="rounded-lg border border-red-500/20 bg-red-500/5 px-3 py-2 text-xs leading-6 text-red-200" dir="auto">
+                اخترت: {(question.options ?? [])[selected] ?? ""}. ده غلط لأن الإجابة الصح هي الاختيار الأخضر، والسبب تحت.
+              </p>
+            )}
+            {!isCorrect && selected === undefined && (
+              <p className="text-xs text-zinc-500">مجاوبتش على السؤال ده.</p>
+            )}
             {question.explanation && (
               <p className="whitespace-pre-wrap text-xs leading-6 text-zinc-400" dir="auto">
                 {question.explanation}
